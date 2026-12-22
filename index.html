@@ -644,6 +644,40 @@
       border-color: rgba(251, 113, 133, 0.58);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.60), 0 0 20px rgba(244, 63, 94, 0.22);
     }
+    .result-card.aw-angel {
+      background: rgba(18, 24, 14, 0.88);
+      border-color: rgba(254, 249, 195, 0.88);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.56), 0 0 34px rgba(254, 240, 138, 0.42), 0 0 18px rgba(163, 230, 53, 0.30);
+    }
+    .rank-badge.aw-double {
+      font-size: 31px;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 26%, #a3e635 58%, #38bdf8 82%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.92)) drop-shadow(0 0 10px rgba(163, 230, 53, 0.82));
+    }
+    .result-card.aw-double {
+      background: rgba(14, 22, 18, 0.90);
+      border-color: rgba(254, 240, 138, 0.92);
+      box-shadow: 0 14px 46px rgba(0, 0, 0, 0.62), 0 0 38px rgba(163, 230, 53, 0.42), 0 0 24px rgba(244, 114, 182, 0.28), 0 0 22px rgba(56, 189, 248, 0.28);
+    }
+    .rank-badge.fly-fansa {
+      background: linear-gradient(180deg, #ffffff 0%, #fbcfe8 32%, #fde047 68%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.82)) drop-shadow(0 0 8px rgba(253, 224, 71, 0.62));
+    }
+    .result-card.fly-fansa {
+      background: rgba(26, 14, 30, 0.90);
+      border-color: rgba(244, 114, 182, 0.84);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.60), 0 0 32px rgba(244, 114, 182, 0.36), 0 0 18px rgba(253, 224, 71, 0.26);
+    }
+    .result-card.rank-air {
+      background: rgba(16, 18, 34, 0.88);
+      border-color: rgba(244, 114, 182, 0.72);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.56), 0 0 24px rgba(56, 189, 248, 0.28), 0 0 16px rgba(244, 114, 182, 0.24);
+    }
 
     .result-title {
       font-size: clamp(16px, 4.2vw, 20px);
@@ -1299,6 +1333,7 @@
     heartUnlocked: false,
     airFansaCount: 0,        // Hidden midair ★ taps (2+ -> super service rainbow stars + wide spotlight!)
     superService: false,
+    airKime: false,          // 1+ midair fansa on clean stage landing (visual wink/stars/flashes, no extra popup spam!)
     deadCenter: false,       // ±0.35m golden expanding rings + endless confetti!
     edgeJump: false,         // Last-moment takeoff before bumper!
     edgeSave: false,         // Early jump landing barely inside left edge!
@@ -1639,6 +1674,7 @@
       heartUnlocked: false,
       airFansaCount: 0,
       superService: false,
+      airKime: false,
       deadCenter: false,
       edgeJump: false,
       edgeSave: false,
@@ -1757,7 +1793,7 @@
     const fullFlips = Math.floor((Math.abs(idol.cumSpin) + 0.72) / (Math.PI * 2));
     const flipDir = idol.cumSpin >= 0 ? 1 : -1;
     const hasAllFansa = idol.fansaCount >= 3;
-    // SECRET AWAKENED MODE: Always SSS+ / ∞点, with 6 distinct variations!
+    // SECRET AWAKENED MODE: Always SSS+ / ∞点, with 8 distinct ultra-sparkling variations!
     if (awakenedMode) {
       const wasOffStage = (idol.wallHit || idol.x < STAGE_LEFT - 10 || idol.x > STAGE_RIGHT + 20);
       const wasLate = elapsed >= LATE_TIME;
@@ -1783,7 +1819,19 @@
       let awPose = null;
       let awSuper = true;
 
-      if (!idol.forgotJump && !wasLate && fullFlips >= 1) {
+      if (!idol.forgotJump && !wasLate && fullFlips >= 2) {
+        awKey = 'aw_double';
+        awTitle = '伝説のその先へ';
+        awComment = 'ファンサ、パフォーマンス全てが圧巻。神の域。';
+        awPopup = '神の域!!';
+        awPopupColor = '#fef08a';
+      } else if (!idol.forgotJump && !wasLate && fullFlips >= 1 && flipDir < 0) {
+        awKey = 'aw_angel';
+        awTitle = '大天使降臨・奇跡の翼';
+        awComment = '光り輝く翼でドームを包み込んだ。もう誰も目を離せない。';
+        awPopup = '大天使降臨!!';
+        awPopupColor = '#fef9c3';
+      } else if (!idol.forgotJump && !wasLate && fullFlips >= 1) {
         awKey = 'aw_galaxy';
         awTitle = '物理法則無視・銀河一のアイドル！';
         awComment = 'カメラも物理法則も追いつかない。もはや演出の域を超えた奇跡の降臨。';
@@ -1821,6 +1869,7 @@
       idol.landedType = 'awakened';
       idol.poseOverride = awPose;
       idol.superService = awSuper;
+      idol.airKime = idol.airFansaCount >= 1;
       idol.deadCenter = true;
       idol.x = idol.cartStartX;
       idol.y = touchY;
@@ -1833,15 +1882,19 @@
 
       const awTouchColors = awKey === 'aw_super' || awKey === 'aw_machine'
         ? ['#f472b6', '#bef264', '#fde047', '#fbcfe8', '#ffffff']
-        : (awKey === 'aw_galaxy'
-          ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff']
-          : (awKey === 'aw_silent'
-            ? ['#d9f99d', '#fef9c3', '#bef264', '#fde047', '#ffffff']
-            : ['#bef264', '#a3e635', '#fde047', '#fef08a', '#ffffff']));
+        : (awKey === 'aw_double'
+          ? ['#fef08a', '#a3e635', '#7dd3fc', '#c084fc', '#f472b6', '#ffffff']
+          : (awKey === 'aw_angel'
+            ? ['#ffffff', '#fef9c3', '#fde68a', '#d9f99d', '#a3e635']
+            : (awKey === 'aw_galaxy'
+              ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff']
+              : (awKey === 'aw_silent'
+                ? ['#d9f99d', '#fef9c3', '#bef264', '#fde047', '#ffffff']
+                : ['#bef264', '#a3e635', '#fde047', '#fef08a', '#ffffff']))));
       playTone(awKey === 'aw_silent' ? 440 : 587.33, awKey === 'aw_silent' ? 659.25 : 880, 0.28, awKey === 'aw_silent' ? 'sine' : 'triangle', 0.10);
-      spawnRing(idol.x, idol.y, 128, awKey === 'aw_silent' ? '#d9f99d' : (awKey === 'aw_galaxy' ? '#7dd3fc' : '#bef264'));
-      spawnParticles(idol.x, idol.y - 12, 42, { ang: -Math.PI / 2, spread: 2.1, colors: awTouchColors, maxSpd: 310, grav: 105, shape: awKey === 'aw_super' ? 'heart' : 'star', size: 4.6, sizeVar: 2.8 });
-      spawnParticles(idol.x, idol.y - 10, 26, { ang: -Math.PI / 2, spread: 2.2, colors: awTouchColors, maxSpd: 290, grav: 120, shape: 'confetti', size: 4.2, sizeVar: 2.4 });
+      spawnRing(idol.x, idol.y, 128, awKey === 'aw_silent' ? '#d9f99d' : (awKey === 'aw_angel' ? '#fef9c3' : (awKey === 'aw_double' ? '#fde047' : (awKey === 'aw_galaxy' ? '#7dd3fc' : '#bef264'))));
+      spawnParticles(idol.x, idol.y - 12, awKey === 'aw_double' ? 56 : 44, { ang: -Math.PI / 2, spread: 2.1, colors: awTouchColors, maxSpd: 320, grav: 100, shape: awKey === 'aw_angel' ? 'feather' : (awKey === 'aw_super' ? 'heart' : 'star'), size: 4.8, sizeVar: 2.8 });
+      spawnParticles(idol.x, idol.y - 10, 28, { ang: -Math.PI / 2, spread: 2.2, colors: awTouchColors, maxSpd: 295, grav: 118, shape: 'confetti', size: 4.2, sizeVar: 2.4 });
       addPopup(idol.x, idol.y - 142, awPopup, awPopupColor, 28);
 
       resultCache = {
@@ -1881,6 +1934,7 @@
     idol.deadCenter = idol.onStage && !isOffStage && !isLate && !isWipeoutOnStage && Math.abs(distMeters) <= DEAD_CENTER_M;
     idol.edgeSave = idol.onStage && !isWipeoutOnStage && !isLate && (idol.x - STAGE_LEFT) <= 95;
     idol.superService = idol.onStage && !isOffStage && !isLate && idol.airFansaCount >= 2;
+    idol.airKime = idol.onStage && !isOffStage && !isLate && !isWipeoutOnStage && idol.airFansaCount >= 1;
     idol.flipDir = isFlipSuccess ? flipDir : 0;
 
     slowMo = idol.edgeJump ? 0.42 : 0.52;
@@ -1950,6 +2004,12 @@
         outcomeKey = 'double_spin';
         title = '重力卒業・ダブルスピン';
         comment = 'まさかの空中2回転フィニッシュ！重力を置き去りにした伝説の瞬間。';
+      } else if (isFlipSuccess && idol.airFansaCount >= 1) {
+        score = 100;
+        rank = 'SSS';
+        outcomeKey = 'fly_fansa';
+        title = '飛天アイドル・神のファンサ';
+        comment = '空を舞いながら客席を撃ち抜く伝説の離れ業。';
       } else if (isFlipSuccess && idol.fansaCount >= 1) {
         score = 100;
         rank = 'SSS';
@@ -1991,6 +2051,12 @@
         outcomeKey = 'king';
         title = '爆速王降臨・帝国建国';
         comment = '無重力着地。客席が息をのんだ。ここに建国。';
+      } else if (!idol.forgotJump && idol.airFansaCount >= 2) {
+        score = Math.max(82, Math.min(91, score));
+        rank = 'S';
+        outcomeKey = 'air_master';
+        title = '重力を忘れたファンサ職人';
+        comment = '着地するその一瞬まで、目線はしっかり客席へ。';
       } else if (idol.fansaCount === 0 && onMarkForSSS && score >= 80) {
         rank = 'S';
         outcomeKey = 'craftsman';
@@ -2038,11 +2104,14 @@
       idol.poseOverride = null;
     }
 
-    // Track clean non-overlapping popup lanes
+    // Track clean non-overlapping popup lanes (capped at 2 simultaneous side popups so screen stays readable!)
     let extraPopupOffset = 0;
+    let sidePopupCount = 0;
     const pushSidePopup = (text, color, side = 1, size = 19) => {
+      if (sidePopupCount >= 2) return;
       addPopup(idol.x + side * 86, idol.y - 166 - extraPopupOffset, text, color, size);
       extraPopupOffset += 28;
+      sidePopupCount++;
     };
 
     // Primary reactions per outcome
@@ -2062,6 +2131,24 @@
       addPopup(idol.x, idol.y - 156, 'ダブルスピン!!', '#c084fc', 31);
       addPopup(idol.x - 84, idol.y - 188, '重力卒業!!', '#fde047', 20);
       addPopup(idol.x + 84, idol.y - 182, '伝説超え!!', '#7dd3fc', 19);
+    } else if (outcomeKey === 'fly_fansa') {
+      idol.landedType = 'legend_flip';
+      idol.angle = normAng * 0.12;
+      idol.vx = 55;
+      shake = 6.5;
+      flashAlpha = 0.56;
+      playCheer(true);
+      playKira(3);
+      setTimeout(() => playKira(3), 180);
+      spawnPersistentConfetti(idol.x, STAGE_Y, 64, ['#f472b6', '#fde047', '#38bdf8', '#c084fc', '#ffffff'], 520, 'star');
+      spawnPersistentConfetti(idol.x, STAGE_Y, 44, ['#f472b6', '#fbcfe8', '#fde047'], 490, 'heart');
+      spawnPersistentConfetti(idol.x, STAGE_Y, 42, ['#ffffff', '#fef9c3', '#f472b6'], 470, flipDir < 0 ? 'feather' : 'confetti');
+      spawnRing(idol.x, STAGE_Y, 128, '#f472b6');
+      setTimeout(() => spawnRing(idol.x, STAGE_Y, 166, '#fde047'), 160);
+      cameraFlashes.push({ x: idol.x - 56, y: idol.y - 112, r: 34, life: 0.5, maxLife: 0.5 });
+      cameraFlashes.push({ x: idol.x + 58, y: idol.y - 98, r: 30, life: 0.55, maxLife: 0.55 });
+      addPopup(idol.x, idol.y - 156, '飛天アイドル!!', '#f472b6', 31);
+      addPopup(idol.x - 82, idol.y - 186, '神のファンサ!!', '#fde047', 19);
     } else if (outcomeKey === 'angel') {
       idol.landedType = 'legend_flip';
       idol.angle = normAng * 0.14;
@@ -2116,6 +2203,20 @@
       spawnPersistentConfetti(idol.x, STAGE_Y, 20, ['#bae6fd', '#fde047'], 380, 'star');
       spawnRing(idol.x, STAGE_Y, 108, '#7dd3fc');
       addPopup(idol.x, idol.y - 144, '孤高のアクロバット！', '#7dd3fc', 25);
+    } else if (outcomeKey === 'air_master') {
+      idol.landedType = 'good';
+      idol.angle = normAng * 0.22;
+      idol.vx = 95;
+      shake = 4.5;
+      flashAlpha = 0.30;
+      playCheer(true);
+      playKira(3);
+      spawnPersistentConfetti(idol.x, STAGE_Y, 46, ['#f472b6', '#fde047', '#38bdf8', '#ffffff'], 450, 'star');
+      spawnPersistentConfetti(idol.x, STAGE_Y, 34, ['#f472b6', '#fbcfe8', '#fb7185'], 420, 'heart');
+      spawnRing(idol.x, STAGE_Y, 118, '#f472b6');
+      cameraFlashes.push({ x: idol.x - 52, y: idol.y - 108, r: 32, life: 0.48, maxLife: 0.48 });
+      cameraFlashes.push({ x: idol.x + 54, y: idol.y - 92, r: 28, life: 0.54, maxLife: 0.54 });
+      addPopup(idol.x, idol.y - 148, 'ファンサ職人!!', '#f472b6', 28);
     } else if (outcomeKey === 'craftsman') {
       idol.landedType = 'perfect';
       idol.angle = normAng * 0.10;
@@ -2273,7 +2374,30 @@
       addPopup(idol.x, idol.y - 142, 'ごまかしステップ！', '#f472b6', 23);
     }
 
-    // Stacked hidden bonuses (pose + effects!)
+    // Stacked hidden bonuses (ALL visual effects trigger; text popups prioritized & capped at 2!)
+    if (idol.deadCenter) {
+      triggerCenterCelebration(CENTER_X, STAGE_Y);
+      spawnRing(idol.x, STAGE_Y, 108, '#fde047');
+      setTimeout(() => spawnRing(idol.x, STAGE_Y, 150, '#fef08a'), 180);
+      pushSidePopup('立ち位置ぴったり!!', '#fde047', -1, 21);
+    }
+
+    if (idol.superService) {
+      spawnPersistentConfetti(idol.x, STAGE_Y, 44, ['#f472b6', '#fde047', '#38bdf8', '#c084fc', '#34d399', '#fb923c'], 470, 'star');
+      spawnPersistentConfetti(idol.x, STAGE_Y, 26, ['#f472b6', '#fbcfe8', '#fde047'], 430, 'heart');
+      cameraFlashes.push({ x: idol.x - 58, y: idol.y - 118, r: 34, life: 0.48, maxLife: 0.48 });
+      cameraFlashes.push({ x: idol.x + 62, y: idol.y - 86, r: 30, life: 0.56, maxLife: 0.56 });
+      cameraFlashes.push({ x: idol.x + 12, y: idol.y - 144, r: 28, life: 0.44, maxLife: 0.44 });
+      if (outcomeKey !== 'fly_fansa' && outcomeKey !== 'air_master') {
+        pushSidePopup('神サービス降臨!!', '#f472b6', 1, 19);
+      }
+    } else if (idol.airKime) {
+      // Visual-only reward for 1 midair fansa (no extra text spam!): star burst + shutter flashes + wink!
+      spawnPersistentConfetti(idol.x, STAGE_Y, 28, ['#fef08a', '#f472b6', '#7dd3fc', '#ffffff'], 420, 'star');
+      cameraFlashes.push({ x: idol.x - 48, y: idol.y - 108, r: 30, life: 0.46, maxLife: 0.46 });
+      cameraFlashes.push({ x: idol.x + 52, y: idol.y - 96, r: 28, life: 0.52, maxLife: 0.52 });
+    }
+
     if (idol.poseOverride === 'edge_save') {
       pushSidePopup('あぶなっ、セーフ！', '#7dd3fc', 1, 20);
     } else if (idol.poseOverride === 'heart') {
@@ -2284,18 +2408,6 @@
     if (idol.edgeJump) {
       spawnPersistentConfetti(idol.x, STAGE_Y, 36, ['#fde047', '#fb923c', '#f8fafc', THEME.accent], 470);
       pushSidePopup('攻めのタイミング！', '#fb923c', 1, 19);
-    }
-
-    if (idol.deadCenter) {
-      triggerCenterCelebration(CENTER_X, STAGE_Y);
-      spawnRing(idol.x, STAGE_Y, 108, '#fde047');
-      setTimeout(() => spawnRing(idol.x, STAGE_Y, 150, '#fef08a'), 180);
-      pushSidePopup('立ち位置ぴったり!!', '#fde047', -1, 21);
-    }
-
-    if (idol.superService) {
-      spawnPersistentConfetti(idol.x, STAGE_Y, 38, ['#f472b6', '#fde047', '#38bdf8', '#c084fc', '#34d399', '#fb923c'], 450, 'star');
-      pushSidePopup('神サービス降臨!!', '#f472b6', 1, 19);
     }
 
     resultCache = {
@@ -2319,10 +2431,14 @@
     rankEl.className = 'rank-badge';
     cardEl.className = 'result-card';
     const isAwakenedOut = k && (k === 'awakened' || k.startsWith('aw_'));
-    if (k === 'aw_silent') { rankEl.classList.add('sss-plus'); cardEl.classList.add('aw-silent'); }
+    if (k === 'aw_double') { rankEl.classList.add('aw-double'); cardEl.classList.add('aw-double'); }
+    else if (k === 'aw_angel') { rankEl.classList.add('sss-plus'); cardEl.classList.add('aw-angel'); }
+    else if (k === 'aw_silent') { rankEl.classList.add('sss-plus'); cardEl.classList.add('aw-silent'); }
     else if (k === 'aw_super' || k === 'aw_machine') { rankEl.classList.add('sss-plus'); cardEl.classList.add('aw-pink'); }
     else if (isAwakenedOut) { rankEl.classList.add('sss-plus'); cardEl.classList.add('awakened'); }
     else if (k === 'double_spin') { rankEl.classList.add('double-spin'); cardEl.classList.add('double-spin'); }
+    else if (k === 'fly_fansa') { rankEl.classList.add('fly-fansa'); cardEl.classList.add('fly-fansa'); }
+    else if (k === 'air_master') { rankEl.classList.add('rank-pink'); cardEl.classList.add('rank-air'); }
     else if (k === 'angel') { rankEl.classList.add('angel'); cardEl.classList.add('angel'); }
     else if (k === 'galaxy') { rankEl.classList.add('galaxy'); cardEl.classList.add('galaxy'); }
     else if (k === 'king') { cardEl.classList.add('royal'); }
@@ -2591,10 +2707,15 @@
           idol.poseTimer = 0.28;
           idol.aura += 8;
           playKira(Math.min(3, idol.airFansaCount));
-          const starColors = idol.airFansaCount >= 2
+          const isAirCombo = idol.airFansaCount >= 2;
+          const starColors = isAirCombo
             ? ['#f472b6', '#fde047', '#38bdf8', '#c084fc', '#34d399', '#ffffff']
             : ['#fef08a', '#f472b6', '#ffffff'];
-          spawnParticles(idol.x + 12, idol.y - 84, 18, { colors: starColors, maxSpd: 260, grav: 20, shape: 'star', size: 4.8, sizeVar: 3.2 });
+          spawnParticles(idol.x + 12, idol.y - 84, isAirCombo ? 30 : 20, { colors: starColors, maxSpd: isAirCombo ? 320 : 265, grav: 20, shape: 'star', size: isAirCombo ? 5.6 : 4.8, sizeVar: 3.4 });
+          if (isAirCombo) {
+            spawnParticles(idol.x + 8, idol.y - 88, 12, { colors: ['#f472b6', '#fbcfe8', '#fde047'], maxSpd: 250, grav: 15, shape: 'heart', size: 4.6, sizeVar: 2.2 });
+            flashAlpha = Math.max(flashAlpha, 0.14);
+          }
           const label = idol.airFansaCount === 1 ? '空中ファンサ！' : (idol.airFansaCount === 2 ? '2連キラッ!!' : '神サービス!!');
           const col = idol.airFansaCount === 1 ? '#fef08a' : (idol.airFansaCount === 2 ? '#f472b6' : '#7dd3fc');
           addPopup(idol.x, idol.y - 134, label, col, 21 + Math.min(4, idol.airFansaCount), { follow: true, life: 1.35 });
@@ -2738,7 +2859,11 @@
           // Ultra-sparkling lime-gold trail during cartwheel!
           const trailCols = (idol.outcomeKey === 'aw_super' || idol.outcomeKey === 'aw_machine')
             ? ['#f472b6', '#bef264', '#fde047', '#ffffff']
-            : (idol.outcomeKey === 'aw_galaxy' ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff'] : ['#bef264', '#a3e635', '#fde047', '#ffffff']);
+            : (idol.outcomeKey === 'aw_double'
+              ? ['#fef08a', '#a3e635', '#7dd3fc', '#c084fc', '#f472b6', '#ffffff']
+              : (idol.outcomeKey === 'aw_angel'
+                ? ['#ffffff', '#fef9c3', '#fde68a', '#bef264']
+                : (idol.outcomeKey === 'aw_galaxy' ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff'] : ['#bef264', '#a3e635', '#fde047', '#ffffff'])));
           spawnParticles(idol.x + (Math.random() - 0.5) * 32, idol.y - 48 + (Math.random() - 0.5) * 28, 2, {
             minSpd: 25, maxSpd: 140, life: 0.65, grav: 18, shape: 'star', size: 4.8, sizeVar: 2.4, colors: trailCols
           });
@@ -2768,12 +2893,32 @@
             }, 220);
             const burstCols = ak === 'aw_super' || ak === 'aw_machine'
               ? ['#a3e635', '#f472b6', '#fbcfe8', '#fde047', '#ffffff', '#bef264']
-              : (ak === 'aw_galaxy'
-                ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff', '#38bdf8']
-                : (ak === 'aw_silent'
-                  ? ['#d9f99d', '#fef9c3', '#bef264', '#fde047', '#a3e635', '#ffffff']
-                  : ['#a3e635', '#84cc16', '#bef264', '#fde047', '#fef08a', '#ffffff', '#4ade80']));
-            if (ak === 'aw_super' || ak === 'aw_machine') {
+              : (ak === 'aw_double'
+                ? ['#fef08a', '#a3e635', '#7dd3fc', '#c084fc', '#f472b6', '#ffffff']
+                : (ak === 'aw_angel'
+                  ? ['#ffffff', '#fef9c3', '#fde68a', '#d9f99d', '#a3e635', '#fde047']
+                  : (ak === 'aw_galaxy'
+                    ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff', '#38bdf8']
+                    : (ak === 'aw_silent'
+                      ? ['#d9f99d', '#fef9c3', '#bef264', '#fde047', '#a3e635', '#ffffff']
+                      : ['#a3e635', '#84cc16', '#bef264', '#fde047', '#fef08a', '#ffffff', '#4ade80']))));
+            if (ak === 'aw_double') {
+              flashAlpha = 0.62;
+              shake = 7;
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 140, burstCols, 580, 'confetti');
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 84, ['#fef08a', '#7dd3fc', '#c084fc', '#a3e635', '#f472b6', '#ffffff'], 560, 'star');
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 62, ['#ffffff', '#fef9c3', '#fde68a', '#d9f99d'], 500, 'feather');
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 44, ['#f472b6', '#fbcfe8', '#fde047'], 520, 'heart');
+              cameraFlashes.push({ x: CENTER_X - 72, y: STAGE_Y - 120, r: 42, life: 0.54, maxLife: 0.54 });
+              cameraFlashes.push({ x: CENTER_X + 74, y: STAGE_Y - 102, r: 38, life: 0.58, maxLife: 0.58 });
+              cameraFlashes.push({ x: CENTER_X - 24, y: STAGE_Y - 154, r: 36, life: 0.50, maxLife: 0.50 });
+              cameraFlashes.push({ x: CENTER_X + 38, y: STAGE_Y - 58, r: 32, life: 0.62, maxLife: 0.62 });
+            } else if (ak === 'aw_angel') {
+              flashAlpha = 0.54;
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 84, ['#ffffff', '#fef9c3', '#fde68a', '#d9f99d'], 500, 'feather');
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 108, burstCols, 540, 'confetti');
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 68, ['#ffffff', '#fef08a', '#bef264', '#a3e635'], 520, 'star');
+            } else if (ak === 'aw_super' || ak === 'aw_machine') {
               spawnPersistentConfetti(CENTER_X, STAGE_Y, ak === 'aw_machine' ? 120 : 108, burstCols, 560, 'confetti');
               spawnPersistentConfetti(CENTER_X, STAGE_Y, ak === 'aw_machine' ? 76 : 68, ['#f472b6', '#fbcfe8', '#fb7185', '#fde047', '#bef264'], 520, 'heart');
               spawnPersistentConfetti(CENTER_X, STAGE_Y, ak === 'aw_machine' ? 62 : 56, ['#bef264', '#fde047', '#ffffff', '#f472b6'], 540, 'star');
@@ -2793,49 +2938,67 @@
               spawnPersistentConfetti(CENTER_X, STAGE_Y, 136, burstCols, 550, 'confetti');
               spawnPersistentConfetti(CENTER_X, STAGE_Y, 72, ['#fde047', '#bef264', '#ffffff', '#a3e635'], 530, 'star');
             }
+            // Extra hearts + flashes when the player also pulled off midair fansa in awakened mode!
+            if (idol.airFansaCount >= 1 && ak !== 'aw_double' && ak !== 'aw_super' && ak !== 'aw_machine') {
+              spawnPersistentConfetti(CENTER_X, STAGE_Y, 34, ['#f472b6', '#fbcfe8', '#fde047', '#bef264'], 490, 'heart');
+              cameraFlashes.push({ x: CENTER_X - 60, y: STAGE_Y - 114, r: 34, life: 0.5, maxLife: 0.5 });
+              cameraFlashes.push({ x: CENTER_X + 62, y: STAGE_Y - 94, r: 30, life: 0.56, maxLife: 0.56 });
+            }
             spawnPersistentConfetti(STAGE_LEFT + 110, STAGE_Y, 44, burstCols, 470, 'confetti');
             spawnPersistentConfetti(STAGE_RIGHT - 160, STAGE_Y, 44, burstCols, 470, 'confetti');
-            spawnRing(CENTER_X, STAGE_Y, 132, ak === 'aw_galaxy' ? '#7dd3fc' : (ak === 'aw_silent' ? '#d9f99d' : '#bef264'));
+            spawnRing(CENTER_X, STAGE_Y, ak === 'aw_double' ? 148 : 132, ak === 'aw_angel' ? '#fef9c3' : (ak === 'aw_double' ? '#c084fc' : (ak === 'aw_galaxy' ? '#7dd3fc' : (ak === 'aw_silent' ? '#d9f99d' : '#bef264'))));
             setTimeout(() => {
               if ((state !== 'landed' && state !== 'finished') || idol.landedType !== 'awakened') return;
-              spawnRing(CENTER_X, STAGE_Y, 174, ak === 'aw_super' || ak === 'aw_machine' ? '#f472b6' : '#fde047');
+              spawnRing(CENTER_X, STAGE_Y, ak === 'aw_double' ? 192 : 174, ak === 'aw_super' || ak === 'aw_machine' ? '#f472b6' : (ak === 'aw_double' ? '#7dd3fc' : '#fde047'));
               spawnPersistentConfetti(STAGE_LEFT + 220, STAGE_Y, 26, burstCols, 440, 'star');
               spawnPersistentConfetti(STAGE_RIGHT - 220, STAGE_Y, 26, burstCols, 440, 'star');
+              if (ak === 'aw_double') {
+                spawnRing(CENTER_X, STAGE_Y, 224, '#bef264');
+              }
             }, 190);
-            const mainLbl = ak === 'aw_galaxy' ? '銀河一のアイドル!!' : (ak === 'aw_center' ? 'そこが世界の中心!!' : (ak === 'aw_super' ? 'スーパーアイドル!!' : (ak === 'aw_machine' ? 'ファンサ渋滞中!!' : (ak === 'aw_silent' ? '静寂の覇者!!' : '無敵モード!!'))));
-            const subR = ak === 'aw_center' ? '世界が合わせた!' : (ak === 'aw_silent' ? '圧巻のオーラ!' : 'ウインク★');
-            const subL = ak === 'aw_machine' ? '供給過多!!' : (ak === 'aw_galaxy' ? '物理法則無視!' : (ak === 'aw_super' ? '全宇宙が虜♡' : (ak === 'aw_silent' ? '輝きMAX!' : '完全無欠!!')));
-            addPopup(CENTER_X, STAGE_Y - 150, mainLbl, ak === 'aw_super' || ak === 'aw_machine' ? '#f472b6' : (ak === 'aw_galaxy' ? '#7dd3fc' : (ak === 'aw_silent' ? '#d9f99d' : '#bef264')), 29);
+            const mainLbl = ak === 'aw_double' ? '伝説のその先へ!!' : (ak === 'aw_angel' ? '大天使降臨!!' : (ak === 'aw_galaxy' ? '銀河一のアイドル!!' : (ak === 'aw_center' ? 'そこが世界の中心!!' : (ak === 'aw_super' ? 'スーパーアイドル!!' : (ak === 'aw_machine' ? 'ファンサ渋滞中!!' : (ak === 'aw_silent' ? '静寂の覇者!!' : '無敵モード!!'))))));
+            const subR = ak === 'aw_center' ? '世界が合わせた!' : (ak === 'aw_double' ? '神の域★' : (ak === 'aw_angel' ? '奇跡の翼!' : (ak === 'aw_silent' ? '圧巻のオーラ!' : 'ウインク★')));
+            const subL = ak === 'aw_machine' ? '供給過多!!' : (ak === 'aw_double' ? '2回転圧巻!' : (ak === 'aw_angel' ? '輝きMAX!' : (ak === 'aw_galaxy' ? '物理法則無視!' : (ak === 'aw_super' ? '全宇宙が虜♡' : (ak === 'aw_silent' ? '輝きMAX!' : '完全無欠!!')))));
+            addPopup(CENTER_X, STAGE_Y - 150, mainLbl, ak === 'aw_double' ? '#fef08a' : (ak === 'aw_angel' ? '#fef9c3' : (ak === 'aw_super' || ak === 'aw_machine' ? '#f472b6' : (ak === 'aw_galaxy' ? '#7dd3fc' : (ak === 'aw_silent' ? '#d9f99d' : '#bef264')))), 29);
             addPopup(CENTER_X + 94, STAGE_Y - 180, subR, '#fef08a', 19);
-            addPopup(CENTER_X - 94, STAGE_Y - 178, subL, '#a3e635', 19);
+            addPopup(CENTER_X - 94, STAGE_Y - 178, subL, ak === 'aw_double' ? '#7dd3fc' : '#a3e635', 19);
           }
           idol.x = CENTER_X;
           idol.y = STAGE_Y;
           idol.angle = 0;
           const akLoop = idol.outcomeKey;
-          const loopCols = akLoop === 'aw_galaxy'
-            ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff']
-            : (akLoop === 'aw_super' || akLoop === 'aw_machine'
-              ? ['#f472b6', '#fbcfe8', '#bef264', '#fde047', '#ffffff']
-              : (akLoop === 'aw_silent'
-                ? ['#d9f99d', '#fef9c3', '#bef264', '#fde047', '#ffffff']
-                : ['#a3e635', '#bef264', '#fde047', '#ffffff', '#4ade80']));
-          const spawnProb = akLoop === 'aw_machine' ? 0.94 : (akLoop === 'aw_super' ? 0.88 : (akLoop === 'aw_galaxy' ? 0.84 : (akLoop === 'aw_silent' ? 0.72 : 0.80)));
+          const loopCols = akLoop === 'aw_double'
+            ? ['#fef08a', '#a3e635', '#7dd3fc', '#c084fc', '#f472b6', '#ffffff']
+            : (akLoop === 'aw_angel'
+              ? ['#ffffff', '#fef9c3', '#fde68a', '#d9f99d', '#a3e635']
+              : (akLoop === 'aw_galaxy'
+                ? ['#7dd3fc', '#bef264', '#fde047', '#c084fc', '#ffffff']
+                : (akLoop === 'aw_super' || akLoop === 'aw_machine'
+                  ? ['#f472b6', '#fbcfe8', '#bef264', '#fde047', '#ffffff']
+                  : (akLoop === 'aw_silent'
+                    ? ['#d9f99d', '#fef9c3', '#bef264', '#fde047', '#ffffff']
+                    : ['#a3e635', '#bef264', '#fde047', '#ffffff', '#4ade80']))));
+          const spawnProb = akLoop === 'aw_double' ? 0.96 : (akLoop === 'aw_machine' ? 0.94 : (akLoop === 'aw_super' ? 0.88 : (akLoop === 'aw_angel' ? 0.88 : (akLoop === 'aw_galaxy' ? 0.84 : (akLoop === 'aw_silent' ? 0.72 : 0.80)))));
           if (Math.random() < spawnProb) {
             const rPick = Math.random();
-            const sh = (akLoop === 'aw_super' || akLoop === 'aw_machine') && rPick < 0.42 ? 'heart' : (rPick < 0.70 ? 'star' : 'confetti');
+            let sh = 'confetti';
+            if ((akLoop === 'aw_super' || akLoop === 'aw_machine') && rPick < 0.42) sh = 'heart';
+            else if ((akLoop === 'aw_angel' || (akLoop === 'aw_double' && rPick < 0.30)) && rPick < 0.44) sh = 'feather';
+            else if (akLoop === 'aw_double' && rPick < 0.50) sh = 'heart';
+            else if (rPick < 0.74) sh = 'star';
             spawnParticles(CENTER_X + (Math.random() - 0.5) * 480, STAGE_Y - 260, 1, {
-              ang: Math.PI / 2, spread: 0.75, minSpd: 32, maxSpd: 92, life: 3.2, grav: 44,
-              shape: sh, size: 4.3, sizeVar: 2.7, colors: loopCols
+              ang: Math.PI / 2, spread: 0.75, minSpd: sh === 'feather' ? 18 : 32, maxSpd: sh === 'feather' ? 46 : 92,
+              life: sh === 'feather' ? 4.0 : 3.2, grav: sh === 'feather' ? 16 : 44,
+              shape: sh, size: sh === 'feather' ? 5.6 : 4.3, sizeVar: 2.7, colors: loopCols
             });
           }
-          if (Math.random() < 0.48) {
+          if (Math.random() < (akLoop === 'aw_double' ? 0.65 : 0.48)) {
             spawnParticles(CENTER_X + (Math.random() - 0.5) * 320, STAGE_Y - 12 - Math.random() * 160, 1, {
               ang: -Math.PI / 2, spread: 1.4, minSpd: 18, maxSpd: 58, life: 1.15, grav: -14,
               shape: 'star', size: 4.0, sizeVar: 2.6, colors: loopCols
             });
           }
-          if (akLoop === 'aw_galaxy' && Math.random() < 0.065 && shootingStars.length < 5) {
+          if ((akLoop === 'aw_galaxy' || akLoop === 'aw_double') && Math.random() < 0.065 && shootingStars.length < 5) {
             shootingStars.push({
               x: CENTER_X - 260 + Math.random() * 200,
               y: STAGE_Y - 250 - Math.random() * 40,
@@ -2844,7 +3007,7 @@
               life: 0.78, maxLife: 0.78
             });
           }
-          if (akLoop === 'aw_machine' && Math.random() < 0.075 && cameraFlashes.length < 6) {
+          if ((akLoop === 'aw_machine' || akLoop === 'aw_double' || idol.airFansaCount >= 1) && Math.random() < 0.065 && cameraFlashes.length < 6) {
             cameraFlashes.push({
               x: CENTER_X + (Math.random() - 0.5) * 210,
               y: STAGE_Y - 35 - Math.random() * 120,
@@ -2852,7 +3015,7 @@
             });
           }
           if (Math.floor(settleTimer * 1.25) > Math.floor((settleTimer - dtClamped) * 1.25)) {
-            spawnRing(CENTER_X, STAGE_Y, 146, akLoop === 'aw_galaxy' ? '#7dd3fc' : (akLoop === 'aw_silent' ? '#d9f99d' : '#bef264'));
+            spawnRing(CENTER_X, STAGE_Y, 146, akLoop === 'aw_double' ? '#fde047' : (akLoop === 'aw_angel' ? '#fef9c3' : (akLoop === 'aw_galaxy' ? '#7dd3fc' : (akLoop === 'aw_silent' ? '#d9f99d' : '#bef264'))));
           }
         }
 
@@ -2887,6 +3050,31 @@
             x: idol.x - 240 + Math.random() * 200, y: STAGE_Y - 240 - Math.random() * 40,
             vx: 440 + Math.random() * 140, vy: 110 + Math.random() * 50, life: 0.75, maxLife: 0.75
           });
+        }
+      } else if (idol.outcomeKey === 'fly_fansa') {
+        if (Math.random() < 0.42) {
+          const fPick = Math.random();
+          const fSh = fPick < 0.34 ? 'heart' : (fPick < 0.62 ? 'star' : (idol.flipDir < 0 && fPick < 0.80 ? 'feather' : 'confetti'));
+          spawnParticles(idol.x + (Math.random() - 0.5) * 340, STAGE_Y - 250, 1, {
+            ang: Math.PI / 2, spread: 0.72, minSpd: fSh === 'feather' ? 18 : 26, maxSpd: fSh === 'feather' ? 44 : 72,
+            life: fSh === 'feather' ? 3.8 : 3.0, grav: fSh === 'feather' ? 16 : 30,
+            shape: fSh, size: fSh === 'feather' ? 5.2 : 4.4, sizeVar: 2.5,
+            colors: ['#f472b6', '#fbcfe8', '#fde047', '#7dd3fc', '#c084fc', '#ffffff']
+          });
+        }
+        if (Math.random() < 0.05 && cameraFlashes.length < 5) {
+          cameraFlashes.push({ x: idol.x + (Math.random() - 0.5) * 180, y: STAGE_Y - 40 - Math.random() * 110, r: 24 + Math.random() * 18, life: 0.44, maxLife: 0.44 });
+        }
+      } else if (idol.outcomeKey === 'air_master') {
+        if (Math.random() < 0.32) {
+          spawnParticles(idol.x + (Math.random() - 0.5) * 220, idol.y - 24 - Math.random() * 100, 1, {
+            ang: -Math.PI / 2, spread: 0.9, minSpd: 24, maxSpd: 62, life: 1.35, grav: -16,
+            shape: Math.random() < 0.52 ? 'heart' : 'star', size: 4.4, sizeVar: 2.2,
+            colors: ['#f472b6', '#fde047', '#38bdf8', '#fbcfe8', '#ffffff']
+          });
+        }
+        if (Math.random() < 0.045 && cameraFlashes.length < 4) {
+          cameraFlashes.push({ x: idol.x + (Math.random() - 0.5) * 160, y: STAGE_Y - 40 - Math.random() * 100, r: 22 + Math.random() * 18, life: 0.42, maxLife: 0.42 });
         }
       } else if (idol.outcomeKey === 'angel') {
         if (Math.random() < 0.28) {
@@ -3233,7 +3421,33 @@
     const cy = idol.y - 68;
     ctx.save();
 
-    if (ok === 'double_spin') {
+    if (ok === 'fly_fansa') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const fg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 175);
+      fg.addColorStop(0, 'rgba(244, 114, 182, 0.36)');
+      fg.addColorStop(0.5, 'rgba(253, 224, 71, 0.22)');
+      fg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 175, 0, Math.PI * 2);
+      ctx.fill();
+      for (const tilt of [-0.34, 0.32]) {
+        ctx.save();
+        ctx.translate(cx, cy + 2);
+        ctx.rotate(tilt);
+        ctx.strokeStyle = tilt < 0 ? 'rgba(244, 114, 182, 0.62)' : 'rgba(253, 224, 71, 0.58)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 92, 23, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const tAng = globalTime * (tilt < 0 ? 2.2 : -1.9) + tilt * 2;
+        ctx.fillStyle = tilt < 0 ? '#f472b6' : '#fef08a';
+        drawStar(Math.cos(tAng) * 92, Math.sin(tAng) * 23, 6.2);
+        ctx.restore();
+      }
+      ctx.restore();
+    } else if (ok === 'double_spin') {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       const nebula = ctx.createRadialGradient(cx, cy, 8, cx, cy, 175);
@@ -3307,6 +3521,18 @@
       }
       ctx.restore();
 
+      if (ok === 'aw_angel' || ok === 'aw_double') {
+        for (let i = 0; i < 8; i++) {
+          const ang = -Math.PI + (i / 7) * Math.PI + Math.sin(globalTime * 0.7) * 0.04;
+          ctx.fillStyle = 'rgba(254, 249, 195, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 16);
+          ctx.lineTo(cx + Math.cos(ang - 0.09) * 220, cy - 16 + Math.sin(ang - 0.09) * 220);
+          ctx.lineTo(cx + Math.cos(ang + 0.09) * 220, cy - 16 + Math.sin(ang + 0.09) * 220);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
       if (ok === 'aw_super' || ok === 'aw_machine') {
         const hp = 1 + Math.sin(globalTime * 4.8) * 0.06;
         ctx.save();
@@ -3321,21 +3547,24 @@
         ctx.setLineDash([]);
         ctx.restore();
       }
-      if (ok === 'aw_galaxy') for (const tilt of [-0.36, 0.28]) {
-        ctx.save();
-        ctx.translate(cx, cy + 4);
-        ctx.rotate(tilt);
-        ctx.strokeStyle = tilt < 0 ? 'rgba(190, 242, 100, 0.64)' : 'rgba(253, 224, 71, 0.56)';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 92, 23, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        const tAng = globalTime * (tilt < 0 ? 2.2 : -1.8);
-        ctx.fillStyle = '#fef08a';
-        drawStar(Math.cos(tAng) * 92, Math.sin(tAng) * 23, 6.4);
-        ctx.restore();
+      if (ok === 'aw_galaxy' || ok === 'aw_double') {
+        const awTilts = ok === 'aw_double' ? [-0.42, 0.34, 0.02] : [-0.36, 0.28];
+        for (const tilt of awTilts) {
+          ctx.save();
+          ctx.translate(cx, cy + 4);
+          ctx.rotate(tilt);
+          ctx.strokeStyle = tilt < -0.1 ? 'rgba(190, 242, 100, 0.72)' : (tilt > 0.1 ? 'rgba(253, 224, 71, 0.66)' : 'rgba(125, 211, 252, 0.64)');
+          ctx.lineWidth = ok === 'aw_double' ? 3.0 : 2.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, ok === 'aw_double' ? 102 : 92, ok === 'aw_double' ? 25 : 23, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          const tAng = globalTime * (tilt < 0 ? 2.4 : -2.0) + tilt * 2;
+          ctx.fillStyle = '#fef08a';
+          drawStar(Math.cos(tAng) * (ok === 'aw_double' ? 102 : 92), Math.sin(tAng) * (ok === 'aw_double' ? 25 : 23), 6.8);
+          ctx.restore();
+        }
       }
-      if (ok === 'aw_galaxy') for (const ss of shootingStars) {
+      if (ok === 'aw_galaxy' || ok === 'aw_double') for (const ss of shootingStars) {
         const a = Math.max(0, ss.life / ss.maxLife);
         ctx.globalAlpha = a;
         const sg = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 0.18, ss.y - ss.vy * 0.18);
@@ -3536,7 +3765,7 @@
     const cy = idol.y - 60;
     ctx.save();
 
-    if (ok === 'hero' || ok === 'solo_acro') {
+    if (ok === 'hero' || ok === 'solo_acro' || ok === 'air_master') {
       // Graceful swirling wind ribbons around the idol ("風を操る者"!)
       ctx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
       ctx.lineWidth = 2.8;
@@ -3557,8 +3786,17 @@
         }
         ctx.stroke();
       }
-    } else if (ok === 'fansa_miss_stage' || ok === 'fansa_miss_off' || ok === 'aw_machine') {
-      // Crisp paparazzi shutter flashes
+    } else if (ok === 'short') {
+      // Subtle blinking "?" arrow hinting at the empty 立ち位置 far to the right!
+      const bob = Math.sin(globalTime * 5) * 3;
+      ctx.font = '900 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText('→', (cx + CENTER_X) * 0.5, idol.y - 54 + bob);
+    }
+
+    // Crisp paparazzi shutter flashes whenever triggered (air fansa / fly_fansa / air_master / double_peace / aw_machine / aw_double!)
+    if (cameraFlashes.length > 0) {
       for (const cf of cameraFlashes) {
         const a = Math.max(0, cf.life / cf.maxLife);
         ctx.save();
@@ -3569,13 +3807,6 @@
         drawStar(cf.x, cf.y, cf.r * 0.45);
         ctx.restore();
       }
-    } else if (ok === 'short') {
-      // Subtle blinking "?" arrow hinting at the empty 立ち位置 far to the right!
-      const bob = Math.sin(globalTime * 5) * 3;
-      ctx.font = '900 18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fef08a';
-      ctx.fillText('→', (cx + CENTER_X) * 0.5, idol.y - 54 + bob);
     }
 
     ctx.restore();
@@ -3862,10 +4093,23 @@
         spotGrad.addColorStop(0.25, 'rgba(96, 165, 250, 0.24)');
         spotGrad.addColorStop(1, 'rgba(96, 165, 250, 0.03)');
       } else if (awakenedMode && (state === 'landed' || state === 'finished')) {
-        spotGrad.addColorStop(0, 'rgba(254, 249, 195, 0.0)');
-        spotGrad.addColorStop(0.22, 'rgba(254, 249, 195, 0.46)');
-        spotGrad.addColorStop(0.55, 'rgba(163, 230, 53, 0.30)');
-        spotGrad.addColorStop(1, 'rgba(253, 224, 71, 0.08)');
+        if (idol.outcomeKey === 'aw_double') {
+          spotGrad.addColorStop(0, 'rgba(255, 255, 255, 0.0)');
+          spotGrad.addColorStop(0.22, 'rgba(254, 240, 138, 0.50)');
+          spotGrad.addColorStop(0.50, 'rgba(163, 230, 53, 0.34)');
+          spotGrad.addColorStop(0.76, 'rgba(56, 189, 248, 0.24)');
+          spotGrad.addColorStop(1, 'rgba(244, 114, 182, 0.14)');
+        } else if (idol.outcomeKey === 'aw_angel') {
+          spotGrad.addColorStop(0, 'rgba(255, 255, 255, 0.0)');
+          spotGrad.addColorStop(0.22, 'rgba(255, 255, 255, 0.54)');
+          spotGrad.addColorStop(0.56, 'rgba(254, 249, 195, 0.36)');
+          spotGrad.addColorStop(1, 'rgba(163, 230, 53, 0.16)');
+        } else {
+          spotGrad.addColorStop(0, 'rgba(254, 249, 195, 0.0)');
+          spotGrad.addColorStop(0.22, 'rgba(254, 249, 195, 0.46)');
+          spotGrad.addColorStop(0.55, 'rgba(163, 230, 53, 0.30)');
+          spotGrad.addColorStop(1, 'rgba(253, 224, 71, 0.08)');
+        }
       } else if (isSuperSpot) {
         spotGrad.addColorStop(0, 'rgba(244, 114, 182, 0.0)');
         spotGrad.addColorStop(0.22, 'rgba(244, 114, 182, 0.38)');
@@ -4405,10 +4649,13 @@
     const isCartwheel = isEnded && idol.isCartwheeling;
     const isAwakenedWink = isEnded && idol.landedType === 'awakened' && idol.awakenedWink;
     const isAwSilent = isAwakenedWink && idol.outcomeKey === 'aw_silent';
-    const isAngel = isEnded && (idol.outcomeKey === 'angel' || (idol.outcomeKey === 'double_spin' && idol.flipDir < 0));
+    const isAwBigAngel = isAwakenedWink && (idol.outcomeKey === 'aw_angel' || idol.outcomeKey === 'aw_double');
+    const isAngel = isEnded && (idol.outcomeKey === 'angel' || ((idol.outcomeKey === 'double_spin' || idol.outcomeKey === 'fly_fansa') && idol.flipDir < 0) || isAwBigAngel);
     const isKing = isEnded && idol.outcomeKey === 'king';
     const isCraftsman = isEnded && idol.outcomeKey === 'craftsman';
     const isShufflePose = isShuffle || (isEnded && idol.landedType === 'half_flip_miss');
+    const isAirWink = isEnded && idol.airKime && !isCraftsman && !isEdgeSave && !isDoublePeace && !isBow && !isShufflePose && !isLateFail && !isLateAwkward && !isWrongSpot;
+    const isWinkFace = isAwakenedWink || isAirWink;
     const hairColor = awakenedMode ? '#facc15' : '#1e1b2e';
     const renderFloorY = (isEnded && !isCartwheel) ? ((idol.onStage ? STAGE_Y : FLOOR_Y) - 2) : null;
 
@@ -4490,18 +4737,19 @@
       ctx.translate(0, 46 - crouch);
     }
 
-    // Angel wings for 天使降臨・歴史的瞬間 (soft feathered pearl-white wings gently breathing!)
+    // Angel wings for 天使降臨 / 大天使降臨・奇跡の翼 / 伝説のその先へ / バク宙ダブルスピン・飛天
     if (isAngel) {
       const flap = Math.sin(globalTime * 3.4) * 0.08;
+      const wScale = isAwBigAngel ? 1.24 : 1.0;
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(side * 6, -78 + crouch);
-        ctx.scale(side, 1);
+        ctx.scale(side * wScale, wScale);
         ctx.rotate(-0.18 + flap);
         const wg = ctx.createLinearGradient(0, -34, 62, 16);
-        wg.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
-        wg.addColorStop(0.65, 'rgba(254, 249, 195, 0.80)');
-        wg.addColorStop(1, 'rgba(253, 224, 71, 0.45)');
+        wg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        wg.addColorStop(0.60, isAwBigAngel ? 'rgba(217, 249, 157, 0.88)' : 'rgba(254, 249, 195, 0.80)');
+        wg.addColorStop(1, isAwBigAngel ? 'rgba(253, 224, 71, 0.68)' : 'rgba(253, 224, 71, 0.45)');
         ctx.fillStyle = wg;
         ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
         ctx.lineWidth = 1.4;
@@ -4688,7 +4936,7 @@
       ctx.moveTo(5.8, -94.8 + crouch);
       ctx.lineTo(10.0, -94.8 + crouch);
       ctx.stroke();
-    } else if (isAwakenedWink && !isHeartPose) {
+    } else if (isWinkFace && !isHeartPose) {
       // Unmistakable idol wink + rosy blush + radiant open smile + pulsing twinkle star!
       ctx.beginPath();
       ctx.moveTo(4, -102.5 + crouch);
@@ -4708,7 +4956,7 @@
       drawStar(15.5, -105.5 + crouch, 3.0 * winkPulse);
       ctx.restore();
     } else if (isHeartPose) {
-      if (isAwakenedWink) {
+      if (isWinkFace) {
         ctx.beginPath();
         ctx.moveTo(4, -102.5 + crouch);
         ctx.quadraticCurveTo(9, -100 + crouch, 4.5, -97.5 + crouch);
@@ -5011,11 +5259,11 @@
     drawFollowPopups();
 
     // Soft divine / cosmic screen rim tint for SSS endings
-    if ((state === 'landed' || state === 'finished') && (idol.outcomeKey === 'angel' || idol.outcomeKey === 'galaxy' || idol.outcomeKey === 'double_spin')) {
+    if ((state === 'landed' || state === 'finished') && (idol.outcomeKey === 'angel' || idol.outcomeKey === 'galaxy' || idol.outcomeKey === 'double_spin' || idol.outcomeKey === 'fly_fansa')) {
       ctx.save();
       const rim = ctx.createRadialGradient(logicalW * 0.5, logicalH * 0.55, Math.min(logicalW, logicalH) * 0.25, logicalW * 0.5, logicalH * 0.55, Math.max(logicalW, logicalH) * 0.75);
       rim.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      rim.addColorStop(1, idol.outcomeKey === 'double_spin' ? 'rgba(192, 132, 252, 0.18)' : (idol.outcomeKey === 'angel' ? 'rgba(254, 240, 138, 0.14)' : 'rgba(125, 211, 252, 0.14)'));
+      rim.addColorStop(1, idol.outcomeKey === 'fly_fansa' ? 'rgba(244, 114, 182, 0.18)' : (idol.outcomeKey === 'double_spin' ? 'rgba(192, 132, 252, 0.18)' : (idol.outcomeKey === 'angel' ? 'rgba(254, 240, 138, 0.14)' : 'rgba(125, 211, 252, 0.14)')));
       ctx.fillStyle = rim;
       ctx.fillRect(0, 0, logicalW, logicalH);
       ctx.restore();
@@ -5037,9 +5285,13 @@
         const sx = (sp.nx + Math.sin(globalTime * 0.9 + sp.phase) * 0.015 + 1) % 1;
         const twinkle = 0.28 + 0.72 * Math.pow(Math.max(0, Math.sin(globalTime * sp.speed + sp.phase)), 2);
         ctx.globalAlpha = twinkle * 0.94;
-        ctx.fillStyle = ((okSp === 'aw_super' || okSp === 'aw_machine') && si % 3 === 0)
-          ? '#f472b6'
-          : (okSp === 'aw_galaxy' && si % 3 === 0 ? '#7dd3fc' : (okSp === 'aw_galaxy' && si % 3 === 1 ? '#c084fc' : sp.color));
+        ctx.fillStyle = okSp === 'aw_double'
+          ? ['#fef08a', '#a3e635', '#7dd3fc', '#c084fc', '#f472b6', '#ffffff'][si % 6]
+          : (okSp === 'aw_angel'
+            ? ['#ffffff', '#fef9c3', '#fde68a', '#d9f99d', '#bef264'][si % 5]
+            : (((okSp === 'aw_super' || okSp === 'aw_machine') && si % 3 === 0)
+              ? '#f472b6'
+              : (okSp === 'aw_galaxy' && si % 3 === 0 ? '#7dd3fc' : (okSp === 'aw_galaxy' && si % 3 === 1 ? '#c084fc' : sp.color))));
         drawStar(sx * logicalW, sy * logicalH, sp.size * (0.65 + 0.60 * twinkle));
       }
       ctx.restore();
