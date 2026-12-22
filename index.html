@@ -1223,8 +1223,9 @@
       <div class="dex-panel">
         <div class="dex-header">
           <div class="dex-title-wrap">
-            <div class="dex-title" id="dex-title">図鑑 0/25</div>
+            <div class="dex-title" id="dex-title">図鑑 0/23</div>
             <div class="dex-complete-badge hidden" id="dex-complete-badge"><span class="cb-pill">COMPLETE!</span><span class="cb-sub">Youは神アイドル！</span></div>
+            <div class="dex-complete-badge hidden" id="dex-sss-badge"><span class="cb-pill">SSS COMPLETE!</span></div>
           </div>
           <button class="secondary-btn tiny" id="dex-close-btn">閉じる</button>
         </div>
@@ -2078,24 +2079,21 @@
     { key: 'galaxy', mode: 'red', rank: 'SSS', title: '銀河系アイドル・星の煌めき', hint: '空中で▶…？' },
     { key: 'air_master', mode: 'red', rank: 'SSS', title: '重力を忘れたファンサ職人', hint: '空中で★を…？' },
     { key: 'king', mode: 'red', rank: 'SSS', title: '爆速王降臨・帝国建国', hint: '完璧に降り立つ…？' },
-    // S (3)
+    // S (2)
     { key: 'solo_acro', mode: 'red', rank: 'S', title: '孤高のアクロバット', hint: '見ずに回る…？' },
-    { key: 'craftsman', mode: 'red', rank: 'S', title: '職人肌・真顔の完璧着地', hint: 'ファンサなしで…？' },
     { key: 'hero', mode: 'red', rank: 'S', title: '伝説の幕開け・風を操る者', hint: 'いい姿勢のまま…？' },
-    // A (1)
+    // A (2)
     { key: 'cool', mode: 'red', rank: 'A', title: '華麗着地', hint: 'きれいに着地…？' },
+    { key: 'cute', mode: 'red', rank: 'A', title: 'おっとっと系・愛され降臨', hint: '少しズレても…？' },
     // B (1)
-    { key: 'cute', mode: 'red', rank: 'B', title: 'おっとっと系・愛され降臨', hint: '少しズレても…？' },
-    // C (3)
-    { key: 'half_flip_miss', mode: 'red', rank: 'C', title: 'あと半回転！伝説未遂', hint: '回りきれず…？' },
+    { key: 'fansa_miss_stage', mode: 'red', rank: 'B', title: '焦りは見せないダブルピース', hint: '全部応えて失敗…？' },
+    // C (2)
     { key: 'bow', mode: 'red', rank: 'C', title: '最敬礼フィニッシュ', hint: '前傾のまま…？' },
-    { key: 'fansa_miss_stage', mode: 'red', rank: 'C', title: '焦りは見せないダブルピース', hint: '全部応えて失敗…？' },
-    // D (1)
-    { key: 'shuffle', mode: 'red', rank: 'D', title: 'ドヤ顔ごまかしステップ', hint: '後傾のまま…？' },
-    // E (3)
-    { key: 'short', mode: 'red', rank: 'E', title: 'そこ、ステージじゃないです', hint: '早めに飛ぶと…？' },
-    { key: 'late_fail', mode: 'red', rank: 'E', title: 'ジュニアからやり直し！', hint: '遅れてさらに…？' },
-    { key: 'trolley_buddy', mode: 'red', rank: 'E', title: 'トロッコと運命共同体', hint: '最後まで飛ばず…？' }
+    { key: 'shuffle', mode: 'red', rank: 'C', title: 'ドヤ顔ごまかしステップ', hint: '後傾のまま…？' },
+    // D (3)
+    { key: 'short', mode: 'red', rank: 'D', title: 'そこ、ステージじゃないです', hint: '早めに飛ぶと…？' },
+    { key: 'late_fail', mode: 'red', rank: 'D', title: 'ジュニアからやり直し！', hint: '遅れてさらに…？' },
+    { key: 'trolley_buddy', mode: 'red', rank: 'D', title: 'トロッコと運命共同体', hint: '最後まで飛ばず…？' }
   ];
   const DEX_RED_UNIQUE = DEX_LIST.filter(d => d.mode === 'red' && d.key !== 'fansa_miss_off');
   const DEX_AW_UNIQUE = DEX_LIST.filter(d => d.mode === 'aw');
@@ -2109,6 +2107,9 @@
       roseUnlockedAw: false,
       roseSeen: false,
       completeSeen: false,
+      sssCompleteSeen: false,
+      awCompleteSeen: false,
+      awCompleteThronePending: false,
       roseEnabled: true,
       throneEnabled: true
     };
@@ -2249,8 +2250,12 @@
     }
   }
 
-  function showCompleteBanner() {
+  function showCompleteBanner(mainText = 'COMPLETE!', subText = 'Youは神アイドル！') {
     if (!completeBannerEl) return;
+    const mEl = completeBannerEl.querySelector('.c-main');
+    const sEl = completeBannerEl.querySelector('.c-sub');
+    if (mEl) mEl.textContent = mainText;
+    if (sEl) sEl.textContent = subText;
     completeBannerEl.classList.remove('hidden');
     spawnPetalShower(isPortrait ? 55 : 95);
     playKira(3);
@@ -2276,10 +2281,21 @@
 
     if (saveData.kingCount >= 3) saveData.roseUnlockedRed = true;
     if (saveData.awCount >= 5) saveData.roseUnlockedAw = true;
+    const sssAllNow = RED_SSS5.every(k => saveData.discovered[k]);
+    if (sssAllNow && !saveData.sssCompleteSeen) {
+      saveData.sssCompleteSeen = true;
+      showCompleteBanner('SSS COMPLETE!', 'Youは神アイドル！');
+    }
+    const awAllNow = DEX_AW_UNIQUE.every(d => saveData.discovered[d.key]);
+    if (awAllNow && !saveData.awCompleteSeen) {
+      saveData.awCompleteSeen = true;
+      saveData.awCompleteThronePending = true;
+      showCompleteBanner('SSS+ COMPLETE!', 'Youは神アイドル！');
+    }
     const allFoundNow = DEX_LIST.every(d => saveData.discovered[d.key]);
     if (allFoundNow && !saveData.completeSeen) {
       saveData.completeSeen = true;
-      showCompleteBanner();
+      showCompleteBanner('COMPLETE!', 'Youは神アイドル！');
     }
     persistSave();
   }
@@ -2539,6 +2555,11 @@
     if (cbEl) {
       cbEl.classList.toggle('hidden', foundTotal < DEX_LIST.length);
     }
+    const sbEl = document.getElementById('dex-sss-badge');
+    if (sbEl) {
+      const sssDone = RED_SSS5.every(k => saveData.discovered[k]);
+      sbEl.classList.toggle('hidden', !sssDone || foundTotal >= DEX_LIST.length);
+    }
 
     const grid = document.getElementById('dex-grid');
     if (grid) {
@@ -2573,7 +2594,7 @@
     if (rb) { rb.textContent = '記録リセット'; rb.classList.remove('confirm'); }
     renderDex();
     document.getElementById('dex-overlay').classList.remove('hidden');
-    if (DEX_LIST.every(d => saveData.discovered[d.key])) {
+    if (DEX_LIST.every(d => saveData.discovered[d.key]) || RED_SSS5.every(k => saveData.discovered[k])) {
       spawnPetalShower(isPortrait ? 28 : 48);
     }
   }
@@ -2936,7 +2957,6 @@
     const isDoubleFlipSuccess = isFlipSuccess && fullFlips >= 2;
     const isWipeoutOnStage = !isOffStage && deg > 30;
     const isLandingMiss = isOffStage || isWipeoutOnStage;
-    const isHalfFlipMiss = !isOffStage && isWipeoutOnStage && !idol.forgotJump && Math.abs(idol.cumSpin) >= 2.2;
     idol.fullFlipsFinal = fullFlips;
 
     // Hidden stacked bonuses
@@ -2959,25 +2979,25 @@
     const forgotPen = idol.forgotJump ? 18 : 0;
 
     let score = 0;
-    let rank = 'E';
+    let rank = 'D';
     let title = '';
     let comment = '';
     let outcomeKey = 'cool';
 
     if (isLate) {
-      rank = 'E';
+      rank = 'D';
       outcomeKey = 'late_fail';
       score = Math.min(18, Math.max(3, Math.round(6 + fansaBonus * 0.4 + idol.aura / 40)));
       title = 'ジュニアからやり直し！';
       comment = '出番に遅れて立ち位置もハズした。明日から基礎レッスン！';
     } else if (idol.forgotJump) {
-      rank = 'E';
+      rank = 'D';
       outcomeKey = 'trolley_buddy';
       score = Math.min(24, Math.max(5, Math.round(8 + fansaBonus * 0.5 + idol.aura / 45)));
       title = 'トロッコと運命共同体';
       comment = 'トロッコから降りる気ゼロ！終点まで一緒に走り抜けて強制射出された。';
     } else if (hasAllFansa && isLandingMiss) {
-      rank = 'C';
+      rank = 'B';
       outcomeKey = isOffStage ? 'fansa_miss_off' : 'fansa_miss_stage';
       title = '焦りは見せないダブルピース';
       if (isOffStage) {
@@ -2989,7 +3009,7 @@
       }
     } else if (isOffStage) {
       score = Math.min(28, Math.round(10 + fansaBonus * 0.6 + idol.aura / 35));
-      rank = 'E';
+      rank = 'D';
       outcomeKey = 'short';
       title = 'そこ、ステージじゃないです';
       comment = '手前の床で堂々とポーズ。ライトだけが空っぽの立ち位置を照らしていた。';
@@ -3020,12 +3040,7 @@
         outcomeKey = 'solo_acro';
         title = '孤高のアクロバット';
         comment = '客席は見ない。ただ美しさだけを極めた求道者。';
-      } else if (isHalfFlipMiss) {
-        score = Math.max(42, Math.min(57, score));
-        rank = 'C';
-        outcomeKey = 'half_flip_miss';
-        title = 'あと半回転！伝説未遂';
-        comment = '気合いはSSS級。着地がちょっと間に合わなかっただけ。';
+
       } else if (isWipeoutOnStage && normAng > 0) {
         score = Math.min(53, score);
         rank = 'C';
@@ -3034,7 +3049,7 @@
         comment = '着地にやや焦りが。SMGの精神でピタッと静止。';
       } else if (isWipeoutOnStage) {
         score = Math.min(49, score);
-        rank = 'D';
+        rank = 'C';
         outcomeKey = 'shuffle';
         title = 'ドヤ顔ごまかしステップ';
         comment = '少しよろけたものの、ステップで踏みとどまってドヤ顔でキメた。MCでいじられるのは覚悟して！';
@@ -3049,11 +3064,7 @@
         outcomeKey = 'king';
         title = '爆速王降臨・帝国建国';
         comment = '無重力着地。客席が息をのんだ。ここに建国。';
-      } else if (idol.fansaCount === 0 && onMarkForSSS && score >= 80) {
-        rank = 'S';
-        outcomeKey = 'craftsman';
-        title = '職人肌・真顔の完璧着地';
-        comment = 'ブレない姿勢と完璧な着地。';
+
       } else if (score >= 80) {
         if (!onMarkForSSS && score >= 90) score = 89;
         rank = 'S';
@@ -3066,7 +3077,7 @@
         title = '華麗着地';
         comment = 'わずかな乱れも、優雅な姿で魅せる。誰も目が離せない。';
       } else {
-        rank = 'B';
+        rank = 'A';
         outcomeKey = 'cute';
         title = 'おっとっと系・愛され降臨';
         comment = 'ちょっとズレたけど、かわいいので問題なし。';
@@ -3081,7 +3092,7 @@
     // 2. ギリ届きセーフ (edge_save)
     // 3. ハートポーズ (heartUnlocked)
     // 4. Default outcome pose
-    const isSpecificMissPose = ['late_fail', 'late_safe', 'trolley_buddy', 'forced_save', 'half_flip_miss', 'fansa_miss_off', 'fansa_miss_stage', 'short', 'bow', 'shuffle'].includes(outcomeKey);
+    const isSpecificMissPose = ['late_fail', 'late_safe', 'trolley_buddy', 'forced_save', 'fansa_miss_off', 'fansa_miss_stage', 'short', 'bow', 'shuffle'].includes(outcomeKey);
     if (!isSpecificMissPose) {
       if (idol.edgeSave) idol.poseOverride = 'edge_save';
       else if (idol.heartUnlocked) idol.poseOverride = 'heart';
@@ -3203,16 +3214,7 @@
       cameraFlashes.push({ x: idol.x - 52, y: idol.y - 108, r: 32, life: 0.48, maxLife: 0.48 });
       cameraFlashes.push({ x: idol.x + 54, y: idol.y - 92, r: 28, life: 0.54, maxLife: 0.54 });
       addPopup(idol.x, idol.y - 148, 'ファンサ職人!!', '#f472b6', 28);
-    } else if (outcomeKey === 'craftsman') {
-      idol.landedType = 'perfect';
-      idol.angle = normAng * 0.10;
-      idol.vx = 45;
-      shake = 4;
-      flashAlpha = 0.22;
-      playTone(523.25, 783.99, 0.24, 'triangle', 0.09);
-      spawnPersistentConfetti(idol.x, STAGE_Y, 34, ['#f8fafc', '#cbd5e1', '#fde047'], 340);
-      spawnRing(idol.x, STAGE_Y, 102, '#e2e8f0');
-      addPopup(idol.x, idol.y - 144, '精密着地◎', '#f8fafc', 25);
+
     } else if (outcomeKey === 'forced_save') {
       idol.landedType = 'forced_save';
       idol.angle = normAng * 0.25;
@@ -3234,17 +3236,7 @@
       setTimeout(() => playTone(165, 110, 0.30, 'sine', 0.09), 150);
       spawnParticles(idol.x, surfaceY - 4, 14, { ang: -Math.PI / 2, spread: 1.9, colors: ['#cbd5e1', '#fb7185', '#fde047'], maxSpd: 140, grav: 40, size: 3.8 });
       addPopup(idol.x, idol.y - 138, '強制射出!!', '#fb7185', 25);
-    } else if (outcomeKey === 'half_flip_miss') {
-      idol.landedType = 'half_flip_miss';
-      idol.angle = 0;
-      idol.shuffleTimer = 1.25;
-      idol.vx = 70;
-      shake = 3.5;
-      playTone(392, 523.25, 0.16, 'triangle', 0.09);
-      setTimeout(() => playTone(311, 246, 0.24, 'triangle', 0.08), 140);
-      spawnPersistentConfetti(idol.x, STAGE_Y, 24, ['#7dd3fc', '#fde047', '#e2e8f0'], 320, 'star');
-      spawnRing(idol.x, STAGE_Y, 96, 'rgba(251, 146, 60, 0.78)');
-      addPopup(idol.x, idol.y - 144, 'あと半回転!!', '#fb923c', 25);
+
     } else if (outcomeKey === 'fansa_king') {
       idol.landedType = 'good';
       idol.angle = normAng * 0.3;
@@ -3422,7 +3414,12 @@
     // Aw rose: 5+ awakened runs -> all subsequent awakened results (combines with throne)
     const canRose = (!isAwCur && saveData.roseUnlockedRed && isSSSCur) || (isAwCur && saveData.roseUnlockedAw);
     const useRose = canRose;
-    const useThrone = isAwCur && (saveData.awCount === 3 || (saveData.awCount > 3 && kCur === 'awakened'));
+    const awCompThrone = isAwCur && !isReplay && !!saveData.awCompleteThronePending;
+    if (awCompThrone) {
+      saveData.awCompleteThronePending = false;
+      persistSave();
+    }
+    const useThrone = isAwCur && (saveData.awCount === 3 || awCompThrone);
 
     if (!isReplay && useRose && !saveData.roseSeen) {
       saveData.roseSeen = true;
@@ -3454,9 +3451,8 @@
     else if (k === 'angel') { rankEl.classList.add('angel'); cardEl.classList.add('angel'); }
     else if (k === 'galaxy') { rankEl.classList.add('galaxy'); cardEl.classList.add('galaxy'); }
     else if (k === 'king') { cardEl.classList.add('royal'); }
-    else if (k === 'hero' || k === 'solo_acro' || k === 'craftsman') { cardEl.classList.add('rank-s'); }
+    else if (k === 'hero' || k === 'solo_acro') { cardEl.classList.add('rank-s'); }
     else if (k === 'fansa_king' || k === 'fansa_miss_stage' || k === 'fansa_miss_off') { rankEl.classList.add('rank-pink'); cardEl.classList.add('rank-pink'); }
-    else if (k === 'half_flip_miss') { cardEl.classList.add('rank-orange'); }
     else if (k === 'trolley_buddy') { cardEl.classList.add('rank-danger'); }
     else if (k === 'cool' || k === 'bow' || k === 'forced_save') { cardEl.classList.add('rank-warm'); }
     else if (k === 'late_safe' || k === 'late_fail') { rankEl.classList.add('rank-late'); cardEl.classList.add('rank-late'); }
@@ -4166,13 +4162,7 @@
             colors: ['#f472b6', '#fbcfe8', '#fde047', '#fb7185']
           });
         }
-      } else if (idol.outcomeKey === 'craftsman') {
-        if (Math.random() < 0.10) {
-          spawnParticles(idol.x + (Math.random() - 0.5) * 90, STAGE_Y - 24 - Math.random() * 80, 1, {
-            ang: -Math.PI / 2, spread: 0.4, minSpd: 14, maxSpd: 32, life: 1.4, grav: -10,
-            shape: 'star', size: 3.4, sizeVar: 1.2, colors: ['#f8fafc', '#fde047']
-          });
-        }
+
       } else if (idol.outcomeKey === 'trolley_buddy') {
         if (Math.random() < 0.12) {
           spawnParticles(idol.x + (Math.random() - 0.5) * 80, idol.y - 40 - Math.random() * 60, 1, {
@@ -4231,7 +4221,7 @@
         }
       }
 
-      if (idol.landedType === 'shuffle' || idol.landedType === 'half_flip_miss') {
+      if (idol.landedType === 'shuffle') {
         if (idol.shuffleTimer > 0) {
           idol.shuffleTimer = Math.max(0, idol.shuffleTimer - dtClamped);
           if (Math.random() < 0.35) {
@@ -5843,7 +5833,7 @@
     const isAwBigAngel = isAwakenedWink && (idol.outcomeKey === 'aw_angel' || idol.outcomeKey === 'aw_double');
     const isAngel = isEnded && (idol.outcomeKey === 'angel' || ((idol.outcomeKey === 'double_spin' || idol.outcomeKey === 'fly_fansa') && idol.flipDir < 0) || isAwBigAngel);
     const isKing = isEnded && idol.outcomeKey === 'king';
-    const isCraftsman = isEnded && idol.outcomeKey === 'craftsman';
+    const isCraftsman = false;
     const isShufflePose = isShuffle || (isEnded && idol.landedType === 'half_flip_miss');
     const isAirWink = isEnded && idol.airKime && !isCraftsman && !isEdgeSave && !isDoublePeace && !isBow && !isShufflePose && !isLateFail && !isLateAwkward && !isWrongSpot;
     const isWinkFace = isAwakenedWink || isAirWink;
