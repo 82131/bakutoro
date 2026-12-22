@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>爆速トロッコ降臨</title>
+  <!-- OGP / X カード設定 -->
+  <meta property="og:title" content="爆速トロッコ降臨" />
+  <meta property="og:description" content="爆速トロッコから飛び降りて、立ち位置に華麗に降臨せよ！" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://82131.github.io/bakutoro/" />
+  <meta property="og:site_name" content="爆速トロッコ降臨" />
+  <meta property="og:image" content="https://82131.github.io/bakutoro/ogp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="爆速トロッコ降臨" />
+  <meta name="twitter:description" content="爆速トロッコから飛び降りて、立ち位置に華麗に降臨せよ！" />
+  <meta name="twitter:image" content="https://82131.github.io/bakutoro/ogp.png" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -1295,13 +1308,10 @@
   const COAT_BACK_LEN = 10.2;
   const COAT_MID_LEN = 9.4;
   const COAT_FRONT_LEN = 7.8;
-  const HAIR_SEG_COUNT = 4;
-  const HAIR_SEG_LEN = 4.6;
 
   let coatBack = [];
   let coatMid = [];
   let coatFrontFlap = [];
-  let hairChain = [];
 
   function initChain(arr, count, sx, sy, segLen) {
     arr.length = 0;
@@ -1339,11 +1349,9 @@
     const aBack = localToWorld(-9, -49);
     const aMid = localToWorld(-1, -49);
     const aFront = localToWorld(7, -49);
-    const aHair = localToWorld(-8, -104);
     initChain(coatBack, COAT_SEG_COUNT, aBack.x, aBack.y, COAT_BACK_LEN);
     initChain(coatMid, COAT_SEG_COUNT, aMid.x, aMid.y, COAT_MID_LEN);
     initChain(coatFrontFlap, 7, aFront.x, aFront.y, COAT_FRONT_LEN);
-    initChain(hairChain, HAIR_SEG_COUNT, aHair.x, aHair.y, HAIR_SEG_LEN);
   }
 
   function updateCoatChain(chain, anchorLx, anchorLy, hipDirLx, hipDirLy, segLen, windX, windY, grav, waveAmp, waveFreq, phaseOffset, stiffness, floorLimitY, dt) {
@@ -1438,7 +1446,6 @@
     updateCoatChain(coatBack, -9, -49, -0.32, 0.95, COAT_BACK_LEN, windX, windY - 14, grav, 1.35 + windPower * 1.9, 10 + windPower * 7.5, 0.0, 0.72, floorLimitY, dt);
     updateCoatChain(coatMid, -2, -49, -0.18, 0.98, COAT_MID_LEN, windX * 0.94, windY + 10, grav + 45, 1.1 + windPower * 1.65, 11.2 + windPower * 7, 1.7, 0.76, floorLimitY, dt);
     updateCoatChain(coatFrontFlap, 6, -49, 0.12, 0.99, COAT_FRONT_LEN, windX * 0.78, windY + 26, grav + 100, 0.85 + windPower * 1.25, 12.1 + windPower * 6.5, 3.0, 0.82, floorLimitY, dt);
-    updateCoatChain(hairChain, -8, -104, -0.85, 0.45, HAIR_SEG_LEN, windX * 0.7, -8, 120, 0.45 + windPower * 0.9, 14 + windPower * 6, 0.9, 0.6, floorLimitY, dt);
   }
 
   function addPopup(x, y, text, color = '#fde047', size = 20, opts = {}) {
@@ -2981,35 +2988,22 @@
       }
       ctx.restore();
     } else if (ok === 'bow') {
-      // Crisp spotlight gleam cone celebrating polite 最敬礼!
+      // Crisp overhead spotlight gleam cone celebrating polite 最敬礼 (anchored past viewport top)!
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      const beam = ctx.createLinearGradient(cx, STAGE_Y - 260, cx, STAGE_Y);
-      beam.addColorStop(0, 'rgba(254, 243, 199, 0.22)');
+      const beamTopY = getScreenTopWorldY();
+      const beamBotW = 68;
+      const beamTopW = Math.max(14, beamBotW - (STAGE_Y - beamTopY) * 0.13);
+      const beam = ctx.createLinearGradient(cx, beamTopY, cx, STAGE_Y);
+      beam.addColorStop(0, 'rgba(254, 243, 199, 0.0)');
+      beam.addColorStop(0.28, 'rgba(254, 243, 199, 0.22)');
       beam.addColorStop(1, 'rgba(253, 224, 71, 0.06)');
       ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.moveTo(cx - 22, STAGE_Y - 260);
-      ctx.lineTo(cx + 22, STAGE_Y - 260);
-      ctx.lineTo(cx + 68, STAGE_Y);
-      ctx.lineTo(cx - 68, STAGE_Y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    } else if (ok === 'short') {
-      // Comical tiny spotlight flickering right over the idol standing on the arena floor!
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      const flick = 0.8 + 0.2 * Math.sin(globalTime * 3.5);
-      const mini = ctx.createLinearGradient(cx, FLOOR_Y - 260, cx, FLOOR_Y);
-      mini.addColorStop(0, `rgba(254, 249, 195, ${0.18 * flick})`);
-      mini.addColorStop(1, `rgba(253, 224, 71, ${0.04 * flick})`);
-      ctx.fillStyle = mini;
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, FLOOR_Y - 260);
-      ctx.lineTo(cx + 10, FLOOR_Y - 260);
-      ctx.lineTo(cx + 42, FLOOR_Y);
-      ctx.lineTo(cx - 42, FLOOR_Y);
+      ctx.moveTo(cx - beamTopW, beamTopY);
+      ctx.lineTo(cx + beamTopW, beamTopY);
+      ctx.lineTo(cx + beamBotW, STAGE_Y);
+      ctx.lineTo(cx - beamBotW, STAGE_Y);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -3370,35 +3364,42 @@
       ctx.fillStyle = idol.outcomeKey === 'late_safe' ? '#60a5fa' : THEME.trim;
       ctx.fillRect(STAGE_LEFT, STAGE_Y - 3, STAGE_RIGHT - STAGE_LEFT + 140, 6);
 
-      // Spotlight beam (extra wide luminous beam when 神サービス降臨 is active!)
+      // Spotlight beam (extra wide luminous beam when 神サービス降臨 is active; always starts past viewport top!)
       ctx.save();
       const isSuperSpot = (state === 'landed' || state === 'finished') && idol.superService;
       const spotX = isSuperSpot ? idol.x : CENTER_X;
-      const spotTopW = isSuperSpot ? 96 : 38;
+      const spotTopY = getScreenTopWorldY();
       const spotBotW = isSuperSpot ? 175 : 92;
-      const spotGrad = ctx.createLinearGradient(spotX, -420, spotX, STAGE_Y);
+      const beamLen = STAGE_Y - spotTopY;
+      const spotTopW = Math.max(isSuperSpot ? 46 : 18, spotBotW - beamLen * (isSuperSpot ? 0.19 : 0.135));
+      const spotGrad = ctx.createLinearGradient(spotX, spotTopY, spotX, STAGE_Y);
       if (idol.outcomeKey === 'late_safe') {
-        spotGrad.addColorStop(0, 'rgba(96, 165, 250, 0.24)');
+        spotGrad.addColorStop(0, 'rgba(96, 165, 250, 0.0)');
+        spotGrad.addColorStop(0.25, 'rgba(96, 165, 250, 0.24)');
         spotGrad.addColorStop(1, 'rgba(96, 165, 250, 0.03)');
       } else if (awakenedMode && (state === 'landed' || state === 'finished')) {
-        spotGrad.addColorStop(0, 'rgba(254, 249, 195, 0.50)');
-        spotGrad.addColorStop(0.45, 'rgba(163, 230, 53, 0.34)');
+        spotGrad.addColorStop(0, 'rgba(254, 249, 195, 0.0)');
+        spotGrad.addColorStop(0.22, 'rgba(254, 249, 195, 0.46)');
+        spotGrad.addColorStop(0.55, 'rgba(163, 230, 53, 0.30)');
         spotGrad.addColorStop(1, 'rgba(253, 224, 71, 0.08)');
       } else if (isSuperSpot) {
-        spotGrad.addColorStop(0, 'rgba(244, 114, 182, 0.40)');
-        spotGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.28)');
+        spotGrad.addColorStop(0, 'rgba(244, 114, 182, 0.0)');
+        spotGrad.addColorStop(0.22, 'rgba(244, 114, 182, 0.38)');
+        spotGrad.addColorStop(0.56, 'rgba(253, 224, 71, 0.26)');
         spotGrad.addColorStop(1, 'rgba(56, 189, 248, 0.08)');
       } else if (idol.outcomeKey === 'galaxy') {
-        spotGrad.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+        spotGrad.addColorStop(0, 'rgba(56, 189, 248, 0.0)');
+        spotGrad.addColorStop(0.25, 'rgba(56, 189, 248, 0.34)');
         spotGrad.addColorStop(1, 'rgba(192, 132, 252, 0.08)');
       } else {
-        spotGrad.addColorStop(0, 'rgba(253, 224, 71, 0.34)');
+        spotGrad.addColorStop(0, 'rgba(253, 224, 71, 0.0)');
+        spotGrad.addColorStop(0.25, 'rgba(253, 224, 71, 0.34)');
         spotGrad.addColorStop(1, 'rgba(253, 224, 71, 0.06)');
       }
       ctx.fillStyle = spotGrad;
       ctx.beginPath();
-      ctx.moveTo(spotX - spotTopW, -420);
-      ctx.lineTo(spotX + spotTopW, -420);
+      ctx.moveTo(spotX - spotTopW, spotTopY);
+      ctx.lineTo(spotX + spotTopW, spotTopY);
       ctx.lineTo(spotX + spotBotW, STAGE_Y);
       ctx.lineTo(spotX - spotBotW, STAGE_Y);
       ctx.closePath();
@@ -3550,6 +3551,13 @@
       x: logicalW * 0.5 + (wx - camFocusX) * camZoom,
       y: anchorScreenY + (wy - camFocusY) * camZoom
     };
+  }
+
+  // Always start vertical overhead spotlights above the top edge of the viewport
+  // so beams never appear cut off / floating in mid-air on tall portrait phones!
+  function getScreenTopWorldY() {
+    const anchorScreenY = isPortrait ? logicalH * 0.56 : logicalH * 0.5;
+    return Math.min(-420, camFocusY - anchorScreenY / camZoom - 40);
   }
 
   function getFansaBannerBounds() {
@@ -3917,15 +3925,6 @@
 
     drawTailoredCoatPanel(coatMid, 4, 9, 10, 22, THEME.coatDark, THEME.coatShadow, THEME.liningShade, '#d97706', true, renderFloorY);
 
-    if (hairChain.length > 1) {
-      ctx.beginPath();
-      ctx.moveTo(hairChain[0].x, hairChain[0].y - 3);
-      for (let i = 1; i < hairChain.length; i++) ctx.lineTo(hairChain[i].x, hairChain[i].y - (1 - i / hairChain.length) * 2.5);
-      for (let i = hairChain.length - 1; i >= 0; i--) ctx.lineTo(hairChain[i].x, hairChain[i].y + (1 - i / hairChain.length) * 3.5);
-      ctx.closePath();
-      ctx.fillStyle = hairColor;
-      ctx.fill();
-    }
 
     const sqY = 1 - idol.squash * 0.22;
     const sqX = 1 + idol.squash * 0.16;
