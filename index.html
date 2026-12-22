@@ -1066,43 +1066,50 @@
       white-space: nowrap;
     }
 
-    /* v17: COMPLETE! Celebration Banner (non-blocking top-center overlay) */
+    /* v19: Full-screen standalone COMPLETE! cut-in (silent, skippable, zero overlap with result card/throne) */
     #complete-banner {
       position: absolute;
-      top: max(12px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 45;
-      background: linear-gradient(135deg, rgba(66, 32, 6, 0.94), rgba(131, 24, 67, 0.92), rgba(15, 23, 42, 0.94));
-      border: 2px solid rgba(253, 224, 71, 0.95);
-      border-radius: 16px;
-      padding: 10px 26px;
-      text-align: center;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.68), 0 0 32px rgba(253, 224, 71, 0.55);
+      inset: 0;
+      z-index: 43;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(42, 14, 34, 0.78) 0%, rgba(5, 6, 15, 0.88) 72%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       cursor: pointer;
-      animation: completePopIn 0.45s cubic-bezier(0.2, 1.35, 0.35, 1);
-      white-space: nowrap;
+      animation: completeCutIn 0.35s ease;
     }
     #complete-banner.hidden { display: none; }
     #complete-banner .c-main {
-      font-size: clamp(22px, 5vw, 32px);
+      font-size: clamp(32px, 8vw, 56px);
       font-weight: 900;
       letter-spacing: 0.1em;
+      text-align: center;
       background: linear-gradient(180deg, #ffffff 0%, #fef08a 45%, #fbbf24 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 10px rgba(253, 224, 71, 0.7));
+      filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.82)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+      padding: 0 16px;
     }
     #complete-banner .c-sub {
-      font-size: clamp(13px, 3vw, 16px);
+      font-size: clamp(18px, 4.2vw, 26px);
       font-weight: 900;
       color: #fbcfe8;
-      text-shadow: 0 0 12px rgba(244, 114, 182, 0.85), 0 1px 0 rgba(0, 0, 0, 0.8);
-      margin-top: 2px;
+      text-shadow: 0 0 16px rgba(244, 114, 182, 0.9), 0 2px 6px rgba(0, 0, 0, 0.9);
+      margin-top: 10px;
     }
-    @keyframes completePopIn {
-      from { opacity: 0; transform: translateX(-50%) scale(0.75) translateY(-10px); }
-      to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+    #complete-banner .c-skip {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.72);
+      margin-top: 22px;
+      letter-spacing: 0.06em;
+    }
+    @keyframes completeCutIn {
+      from { opacity: 0; transform: scale(1.04); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     /* v17: Screen-wide capped flower petal canvas (overlays dex & result lightly) */
@@ -1239,9 +1246,10 @@
 
     <!-- Rose Intro Overlay -->
     <canvas id="petal-canvas"></canvas>
-    <div id="complete-banner" class="hidden" role="button" aria-label="閉じる">
+    <div id="complete-banner" class="hidden" role="button" aria-label="スキップ">
       <div class="c-main">COMPLETE!</div>
       <div class="c-sub">Youは神アイドル！</div>
+      <div class="c-skip">タップ / Space / Enter でスキップ</div>
     </div>
 
     <div id="rose-intro" class="hidden" aria-label="薔薇イントロ">
@@ -1340,6 +1348,8 @@
 
   // Sound engine (Web Audio API)
   let audioCtx = null;
+  let masterGain = null;
+  let masterComp = null;
   let soundOn = true;
   let humOsc = null;
   let humGain = null;
@@ -1351,6 +1361,17 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         audioCtx = new AC();
+        // Common masterGain -> DynamicsCompressorNode (soft limiter) -> destination
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.85;
+        masterComp = audioCtx.createDynamicsCompressor();
+        masterComp.threshold.value = -10;
+        masterComp.knee.value = 12;
+        masterComp.ratio.value = 8;
+        masterComp.attack.value = 0.005;
+        masterComp.release.value = 0.15;
+        masterGain.connect(masterComp);
+        masterComp.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
@@ -1374,7 +1395,7 @@
       humGain.gain.value = 0.001;
       humOsc.connect(filter);
       filter.connect(humGain);
-      humGain.connect(ac.destination);
+      humGain.connect(masterGain || ac.destination);
       humOsc.start();
     } catch (e) {}
   }
@@ -1395,7 +1416,7 @@
     } catch (e) {}
   }
 
-  function playTone(freq, endFreq, dur, type = 'triangle', vol = 0.12) {
+  function playTone(freq, endFreq, dur, type = 'triangle', vol = 0.10) {
     const ac = ensureAudio();
     if (!ac) return;
     try {
@@ -1408,7 +1429,7 @@
       g.gain.setValueAtTime(vol, now);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(g);
-      g.connect(ac.destination);
+      g.connect(masterGain || ac.destination);
       osc.start(now);
       osc.stop(now + dur + 0.02);
     } catch (e) {}
@@ -1436,7 +1457,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       src.connect(f);
       f.connect(g);
-      g.connect(ac.destination);
+      g.connect(masterGain || ac.destination);
       src.start(now);
       src.stop(now + dur + 0.02);
     } catch (e) {}
@@ -1464,11 +1485,11 @@
         osc.frequency.exponentialRampToValueAtTime(freq * 1.015, start + dur * 0.5);
 
         g.gain.setValueAtTime(0.0001, start);
-        g.gain.linearRampToValueAtTime(isMax ? 0.11 : 0.095, start + 0.012);
+        g.gain.linearRampToValueAtTime(isMax ? 0.092 : 0.082, start + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
         osc.connect(g);
-        g.connect(ac.destination);
+        g.connect(masterGain || ac.destination);
         osc.start(start);
         osc.stop(start + dur + 0.02);
       });
@@ -1495,7 +1516,7 @@
         g.gain.exponentialRampToValueAtTime(0.0001, ringStart + rDur);
 
         o.connect(g);
-        g.connect(ac.destination);
+        g.connect(masterGain || ac.destination);
         o.start(ringStart);
         lfo.start(ringStart);
         o.stop(ringStart + rDur + 0.03);
@@ -1519,14 +1540,14 @@
       ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.23);
       noise.connect(bp);
       bp.connect(ng);
-      ng.connect(ac.destination);
+      ng.connect(masterGain || ac.destination);
       noise.start(now);
       noise.stop(now + 0.25);
     } catch (e) {}
   }
 
   function playCheer(big = false) {
-    playNoiseBurst(big ? 1.5 : 0.65, 920, big ? 0.14 : 0.045);
+    playNoiseBurst(big ? 1.5 : 0.65, 920, big ? 0.115 : 0.042);
     if (big) {
       playTone(523.25, 523.25, 0.7, 'triangle', 0.08);
       setTimeout(() => playTone(659.25, 659.25, 0.7, 'triangle', 0.08), 55);
@@ -2250,27 +2271,39 @@
     }
   }
 
-  function showCompleteBanner(mainText = 'COMPLETE!', subText = 'Youは神アイドル！') {
-    if (!completeBannerEl) return;
+  let completeCutinSkipFn = null;
+  function showCompleteCutinThen(mainText, subText, onDone) {
+    if (!completeBannerEl) { onDone(); return; }
     const mEl = completeBannerEl.querySelector('.c-main');
     const sEl = completeBannerEl.querySelector('.c-sub');
-    if (mEl) mEl.textContent = mainText;
-    if (sEl) sEl.textContent = subText;
+    if (mEl) mEl.textContent = mainText || 'COMPLETE!';
+    if (sEl) sEl.textContent = subText || 'Youは神アイドル！';
     completeBannerEl.classList.remove('hidden');
     spawnPetalShower(isPortrait ? 55 : 95);
-    playKira(3);
-    clearTimeout(completeBannerTimer);
-    completeBannerTimer = setTimeout(() => {
+    // SILENT: No sound effect played for COMPLETE! cut-in
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(completeBannerTimer);
       completeBannerEl.classList.add('hidden');
-    }, 5200);
+      completeCutinSkipFn = null;
+      onDone();
+    };
+    completeCutinSkipFn = finish;
+    completeBannerTimer = setTimeout(finish, 2500);
   }
   if (completeBannerEl) {
     completeBannerEl.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      clearTimeout(completeBannerTimer);
-      completeBannerEl.classList.add('hidden');
+      if (completeCutinSkipFn) { e.preventDefault(); completeCutinSkipFn(); }
     });
   }
+  window.addEventListener('keydown', (e) => {
+    if (completeCutinSkipFn && (e.code === 'Space' || e.code === 'Enter')) {
+      e.preventDefault();
+      completeCutinSkipFn();
+    }
+  });
 
   function recordOutcome(key) {
     if (!key) return;
@@ -2281,23 +2314,25 @@
 
     if (saveData.kingCount >= 3) saveData.roseUnlockedRed = true;
     if (saveData.awCount >= 5) saveData.roseUnlockedAw = true;
+    let pendingCutin = null;
     const sssAllNow = RED_SSS5.every(k => saveData.discovered[k]);
     if (sssAllNow && !saveData.sssCompleteSeen) {
       saveData.sssCompleteSeen = true;
-      showCompleteBanner('SSS COMPLETE!', 'Youは神アイドル！');
+      pendingCutin = { main: 'SSS COMPLETE!', sub: 'Youは神アイドル！' };
     }
     const awAllNow = DEX_AW_UNIQUE.every(d => saveData.discovered[d.key]);
     if (awAllNow && !saveData.awCompleteSeen) {
       saveData.awCompleteSeen = true;
       saveData.awCompleteThronePending = true;
-      showCompleteBanner('SSS+ COMPLETE!', 'Youは神アイドル！');
+      pendingCutin = { main: 'SSS+ COMPLETE!', sub: 'Youは神アイドル！' };
     }
     const allFoundNow = DEX_LIST.every(d => saveData.discovered[d.key]);
     if (allFoundNow && !saveData.completeSeen) {
       saveData.completeSeen = true;
-      showCompleteBanner('COMPLETE!', 'Youは神アイドル！');
+      pendingCutin = { main: 'COMPLETE!', sub: 'Youは神アイドル！' };
     }
     persistSave();
+    return pendingCutin;
   }
 
   function playRoseChime() {
@@ -2313,10 +2348,10 @@
         osc.type = i >= 4 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, t);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.075, t + 0.02);
+        g.gain.linearRampToValueAtTime(0.064, t + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
         osc.connect(g);
-        g.connect(ac.destination);
+        g.connect(masterGain || ac.destination);
         osc.start(t);
         osc.stop(t + 1.5);
       });
@@ -3402,16 +3437,12 @@
     controlsEl.classList.add('hidden');
     hudEl.classList.add('hidden');
     if (!resultCache) return;
-    if (!isReplay) recordOutcome(idol.outcomeKey);
+    const pendingCutin = !isReplay ? recordOutcome(idol.outcomeKey) : null;
 
     const kCur = idol.outcomeKey;
     const isAwCur = kCur && (kCur === 'awakened' || kCur.startsWith('aw_'));
     const isSSSCur = resultCache.rank === 'SSS' || resultCache.rank === 'SSS+';
 
-    // Section 3: Simplified unlock conditions
-    // Red rose: 爆速王降臨・帝国建国 3+ times -> first time + subsequent SSS results
-    // Aw throne: 3+ awakened runs -> all subsequent awakened results
-    // Aw rose: 5+ awakened runs -> all subsequent awakened results (combines with throne)
     const canRose = (!isAwCur && saveData.roseUnlockedRed && isSSSCur) || (isAwCur && saveData.roseUnlockedAw);
     const useRose = canRose;
     const awCompThrone = isAwCur && !isReplay && !!saveData.awCompleteThronePending;
@@ -3421,12 +3452,27 @@
     }
     const useThrone = isAwCur && (saveData.awCount === 3 || awCompThrone);
 
-    if (!isReplay && useRose && !saveData.roseSeen) {
+    const needRoseIntro = !isReplay && useRose && !saveData.roseSeen;
+    if (needRoseIntro) {
       saveData.roseSeen = true;
       persistSave();
-      roseFxActive = true;
+    }
+
+    if (needRoseIntro || pendingCutin) {
+      roseFxActive = useRose;
       throneFxActive = useThrone;
-      showRoseIntroThen(() => { showResult(true); });
+      const runCutinOrFinish = () => {
+        if (pendingCutin) {
+          showCompleteCutinThen(pendingCutin.main, pendingCutin.sub, () => { showResult(true); });
+        } else {
+          showResult(true);
+        }
+      };
+      if (needRoseIntro) {
+        showRoseIntroThen(runCutinOrFinish);
+      } else {
+        runCutinOrFinish();
+      }
       return;
     }
     roseFxActive = useRose;
