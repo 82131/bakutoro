@@ -1033,6 +1033,88 @@
       to { filter: brightness(1.25); }
     }
 
+
+    /* v17: Dex COMPLETE! badge */
+    .dex-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dex-complete-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dex-complete-badge.hidden { display: none; }
+    .cb-pill {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 99px;
+      color: #422006;
+      background: linear-gradient(90deg, #fef08a, #fbbf24, #fde047);
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.72);
+      white-space: nowrap;
+    }
+    .cb-sub {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fef08a;
+      text-shadow: 0 0 8px rgba(244, 114, 182, 0.65);
+      white-space: nowrap;
+    }
+
+    /* v17: COMPLETE! Celebration Banner (non-blocking top-center overlay) */
+    #complete-banner {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: linear-gradient(135deg, rgba(66, 32, 6, 0.94), rgba(131, 24, 67, 0.92), rgba(15, 23, 42, 0.94));
+      border: 2px solid rgba(253, 224, 71, 0.95);
+      border-radius: 16px;
+      padding: 10px 26px;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.68), 0 0 32px rgba(253, 224, 71, 0.55);
+      cursor: pointer;
+      animation: completePopIn 0.45s cubic-bezier(0.2, 1.35, 0.35, 1);
+      white-space: nowrap;
+    }
+    #complete-banner.hidden { display: none; }
+    #complete-banner .c-main {
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 45%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(253, 224, 71, 0.7));
+    }
+    #complete-banner .c-sub {
+      font-size: clamp(13px, 3vw, 16px);
+      font-weight: 900;
+      color: #fbcfe8;
+      text-shadow: 0 0 12px rgba(244, 114, 182, 0.85), 0 1px 0 rgba(0, 0, 0, 0.8);
+      margin-top: 2px;
+    }
+    @keyframes completePopIn {
+      from { opacity: 0; transform: translateX(-50%) scale(0.75) translateY(-10px); }
+      to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+    }
+
+    /* v17: Screen-wide capped flower petal canvas (overlays dex & result lightly) */
+    #petal-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 44;
+    }
+
     @keyframes roseFadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -1140,19 +1222,27 @@
     <div class="overlay hidden" id="dex-overlay">
       <div class="dex-panel">
         <div class="dex-header">
-          <div class="dex-title" id="dex-title">エンディング図鑑</div>
+          <div class="dex-title-wrap">
+            <div class="dex-title" id="dex-title">図鑑 0/25</div>
+            <div class="dex-complete-badge hidden" id="dex-complete-badge"><span class="cb-pill">COMPLETE!</span><span class="cb-sub">Youは神アイドル！</span></div>
+          </div>
           <button class="secondary-btn tiny" id="dex-close-btn">閉じる</button>
         </div>
 
         <div class="dex-grid" id="dex-grid"></div>
-        <div class="dex-footer">
-          <div class="dex-special-btns" id="dex-special-btns"></div>
+        <div class="dex-footer" style="justify-content:flex-end;">
           <button class="secondary-btn tiny danger" id="dex-reset-btn">記録リセット</button>
         </div>
       </div>
     </div>
 
     <!-- Rose Intro Overlay -->
+    <canvas id="petal-canvas"></canvas>
+    <div id="complete-banner" class="hidden" role="button" aria-label="閉じる">
+      <div class="c-main">COMPLETE!</div>
+      <div class="c-sub">Youは神アイドル！</div>
+    </div>
+
     <div id="rose-intro" class="hidden" aria-label="薔薇イントロ">
       <canvas id="rose-intro-canvas" width="480" height="320"></canvas>
     </div>
@@ -1974,7 +2064,7 @@
 
   const DEX_LIST = [
     // SSS+ (8)
-    { key: 'aw_double', mode: 'aw', rank: 'SSS+', title: '伝説のその先へ', hint: '回りながらファンサ…？' },
+    { key: 'aw_double', mode: 'aw', rank: 'SSS+', title: '伝説のその先へ', hint: '回りながら★…？' },
     { key: 'aw_angel', mode: 'aw', rank: 'SSS+', title: '大天使降臨・奇跡の翼', hint: '空中で◀を…？' },
     { key: 'aw_galaxy', mode: 'aw', rank: 'SSS+', title: '物理法則無視・銀河一のアイドル！', hint: '空中で▶を…？' },
     { key: 'aw_super', mode: 'aw', rank: 'SSS+', title: '全宇宙が虜・スーパーアイドル', hint: '地上も空中も…？' },
@@ -2018,6 +2108,7 @@
       roseUnlockedRed: false,
       roseUnlockedAw: false,
       roseSeen: false,
+      completeSeen: false,
       roseEnabled: true,
       throneEnabled: true
     };
@@ -2069,6 +2160,113 @@
     return saveData.awCount > 0 || DEX_AW_UNIQUE.some(d => saveData.discovered[d.key]);
   }
 
+
+  // v17: COMPLETE! Celebration (capped flower confetti overlay for mobile safety)
+  let petalParticles = [];
+  let petalRaf = null;
+  let completeBannerTimer = null;
+  const petalCanvas = document.getElementById('petal-canvas');
+  const petalCtx = petalCanvas ? petalCanvas.getContext('2d') : null;
+  const completeBannerEl = document.getElementById('complete-banner');
+
+  function resizePetalCanvas() {
+    if (!petalCanvas) return;
+    const rect = petalCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    petalCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    petalCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    if (petalCtx) petalCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizePetalCanvas);
+
+  function spawnPetalShower(count) {
+    if (!petalCanvas || !petalCtx) return;
+    resizePetalCanvas();
+    const rect = petalCanvas.getBoundingClientRect();
+    const w = rect.width || 640;
+    const h = rect.height || 480;
+    const cap = isPortrait ? 65 : 110;
+    const colors = ['#f472b6', '#fbcfe8', '#ffffff', '#fde047', '#fef08a', '#7dd3fc'];
+    const add = Math.min(count, Math.max(0, cap - petalParticles.length));
+    for (let i = 0; i < add; i++) {
+      petalParticles.push({
+        x: Math.random() * w,
+        y: -14 - Math.random() * (h * 0.35),
+        vx: (Math.random() - 0.5) * 42,
+        vy: 52 + Math.random() * 64,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 5.2,
+        sway: Math.random() * Math.PI * 2,
+        size: 4.5 + Math.random() * 4.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 3.4 + Math.random() * 2.2,
+        maxLife: 5.6,
+        isConfetti: Math.random() < 0.38
+      });
+    }
+    if (!petalRaf) {
+      let lastP = performance.now();
+      const step = (now) => {
+        const dtP = Math.min(0.05, (now - lastP) / 1000);
+        lastP = now;
+        const r = petalCanvas.getBoundingClientRect();
+        const cw = r.width || w, ch = r.height || h;
+        petalCtx.clearRect(0, 0, cw, ch);
+        for (let i = petalParticles.length - 1; i >= 0; i--) {
+          const p = petalParticles[i];
+          p.life -= dtP;
+          p.sway += dtP * 2.6;
+          p.x += (p.vx + Math.sin(p.sway) * 28) * dtP;
+          p.y += p.vy * dtP;
+          p.rot += p.vrot * dtP;
+          if (p.life <= 0 || p.y > ch + 24) {
+            petalParticles.splice(i, 1);
+            continue;
+          }
+          const alpha = Math.min(1, p.life / 0.8);
+          petalCtx.save();
+          petalCtx.globalAlpha = alpha * 0.92;
+          petalCtx.translate(p.x, p.y);
+          petalCtx.rotate(p.rot);
+          petalCtx.fillStyle = p.color;
+          if (p.isConfetti) {
+            petalCtx.fillRect(-p.size, -p.size * 0.45, p.size * 2, p.size * 0.9);
+          } else {
+            petalCtx.beginPath();
+            petalCtx.ellipse(0, 0, p.size * 1.15, p.size * 0.58, 0, 0, Math.PI * 2);
+            petalCtx.fill();
+          }
+          petalCtx.restore();
+        }
+        if (petalParticles.length > 0) {
+          petalRaf = requestAnimationFrame(step);
+        } else {
+          petalCtx.clearRect(0, 0, cw, ch);
+          petalRaf = null;
+        }
+      };
+      petalRaf = requestAnimationFrame(step);
+    }
+  }
+
+  function showCompleteBanner() {
+    if (!completeBannerEl) return;
+    completeBannerEl.classList.remove('hidden');
+    spawnPetalShower(isPortrait ? 55 : 95);
+    playKira(3);
+    clearTimeout(completeBannerTimer);
+    completeBannerTimer = setTimeout(() => {
+      completeBannerEl.classList.add('hidden');
+    }, 5200);
+  }
+  if (completeBannerEl) {
+    completeBannerEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      clearTimeout(completeBannerTimer);
+      completeBannerEl.classList.add('hidden');
+    });
+  }
+
   function recordOutcome(key) {
     if (!key) return;
     const nk = normDexKey(key);
@@ -2078,6 +2276,11 @@
 
     if (saveData.kingCount >= 3) saveData.roseUnlockedRed = true;
     if (saveData.awCount >= 5) saveData.roseUnlockedAw = true;
+    const allFoundNow = DEX_LIST.every(d => saveData.discovered[d.key]);
+    if (allFoundNow && !saveData.completeSeen) {
+      saveData.completeSeen = true;
+      showCompleteBanner();
+    }
     persistSave();
   }
 
@@ -2330,7 +2533,11 @@
     const foundTotal = DEX_LIST.filter(d => saveData.discovered[d.key]).length;
     const titleEl = document.getElementById('dex-title');
     if (titleEl) {
-      titleEl.textContent = `エンディング図鑑（発見 ${foundTotal}/25・赤17＋黄緑8）`;
+      titleEl.textContent = `図鑑 ${foundTotal}/25`;
+    }
+    const cbEl = document.getElementById('dex-complete-badge');
+    if (cbEl) {
+      cbEl.classList.toggle('hidden', foundTotal < DEX_LIST.length);
     }
 
     const grid = document.getElementById('dex-grid');
@@ -2357,16 +2564,6 @@
       }
     }
 
-    const sp = document.getElementById('dex-special-btns');
-    if (sp) {
-      const kC = Math.min(3, saveData.kingCount || 0);
-      const aT = Math.min(3, saveData.awCount || 0);
-      const aR = Math.min(5, saveData.awCount || 0);
-      const redStatus = saveData.roseUnlockedRed ? '🌹赤薔薇: 解放済' : `🌹赤薔薇: 建国${kC}/3`;
-      const awTStatus = saveData.awCount >= 3 ? '👑玉座: 解放済' : `👑玉座: 覚醒${aT}/3`;
-      const awRStatus = saveData.roseUnlockedAw ? '🌹黄緑薔薇: 解放済' : `🌹黄緑薔薇: 覚醒${aR}/5`;
-      sp.innerHTML = `<span style="font-size:10.5px;color:#cbd5e1;white-space:nowrap;">${redStatus} ／ ${awTStatus} ／ ${awRStatus}</span>`;
-    }
   }
 
   function openDex() {
@@ -2376,6 +2573,9 @@
     if (rb) { rb.textContent = '記録リセット'; rb.classList.remove('confirm'); }
     renderDex();
     document.getElementById('dex-overlay').classList.remove('hidden');
+    if (DEX_LIST.every(d => saveData.discovered[d.key])) {
+      spawnPetalShower(isPortrait ? 28 : 48);
+    }
   }
   function closeDex() {
     document.getElementById('dex-overlay').classList.add('hidden');
@@ -2629,7 +2829,7 @@
       let awPose = null;
       let awSuper = true;
 
-      if (!idol.forgotJump && !wasLate && fullFlips >= 1 && (idol.fansaCount + idol.airFansaCount) >= 2) {
+      if (!idol.forgotJump && !wasLate && fullFlips >= 1 && idol.airFansaCount >= 1) {
         awKey = 'aw_double';
         awTitle = '伝説のその先へ';
         awComment = 'ファンサ、パフォーマンス全てが圧巻。神の域。';
