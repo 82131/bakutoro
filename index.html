@@ -781,6 +781,8 @@
   const GRAVITY = 1380;
   const JUMP_VY = -600;       // Crisp ~0.81s hangtime (~507px flight)
   const SPEED_GOOD = 625;     // Upright -> ~13.96s total
+  const SPEED_BOOST = 765;    // Turbo rush right after nailing a fansa!
+  const SPEED_RECOVERY = 700; // Snappy mini-boost on posture recovery!
   const SPEED_OK = 570;       // Mild tilt -> ~14.9s casual
   const SPEED_BAD = 395;      // Left unrecovered -> ~19.0s (clearly over 16s!)
   const LATE_TIME = 16.0;     // Late arrival threshold
@@ -1035,6 +1037,37 @@
     }
   }
 
+  // Short rising wind-whoosh so fansa acceleration feels fast to the ears too!
+  function playBoostWhoosh(intensity = 1) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const dur = 0.36;
+      const sLen = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, sLen, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < sLen; i++) d[i] = Math.random() * 2 - 1;
+      const noise = ac.createBufferSource();
+      noise.buffer = buf;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(520, now);
+      bp.frequency.exponentialRampToValueAtTime(1950 + intensity * 450, now + dur * 0.65);
+      bp.frequency.exponentialRampToValueAtTime(880, now + dur);
+      bp.Q.value = 1.6;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.065 * intensity, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      noise.connect(bp);
+      bp.connect(g);
+      g.connect(ac.destination);
+      noise.start(now);
+      noise.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
 
   // Hidden Easter Egg: Tap title 5 times for AWAKENED MODE (blonde hair + lime-green outfit/penlights + guaranteed SSS+!)
   let awakenedMode = false;
@@ -1230,6 +1263,10 @@
   let shake = 0;
   let slowMo = 1;
   let flashAlpha = 0;
+  let fansaBoostTimer = 0;
+  let fansaSteadyTimer = 0;
+  let recoveryBoostTimer = 0;
+  let boostFx = 0; // Smooth 0..1 visual rush (speed lines, coat wind, FOV kick, trolley glow)
 
   let trolley = { x: START_X, y: FLOOR_Y, v: 0, wheelAngle: 0 };
   let idol = {
@@ -1436,10 +1473,12 @@
     if (state === 'running' && activeBreeze) {
       windPower += 0.55;
     }
-    if (idol.poseTimer > 0) windPower += 0.32;
+    if (idol.poseTimer > 0) windPower += 0.22;
+    if (boostFx > 0.01) windPower += boostFx * 0.72;
 
     const breezeBoostX = (state === 'running' && activeBreeze) ? -140 : 0;
-    const windX = -(120 + airVx * 1.12) + breezeBoostX;
+    const rushBoostX = boostFx > 0.01 ? -boostFx * 195 : 0;
+    const windX = -(120 + airVx * 1.12) + breezeBoostX + rushBoostX;
     const windY = -18 - Math.min(260, Math.max(-120, airVy * 0.55)) - windPower * 16;
     const grav = 420 - Math.min(280, windPower * 240);
 
@@ -1549,6 +1588,10 @@
     slowMo = 1;
     shake = 0;
     flashAlpha = 0;
+    fansaBoostTimer = 0;
+    fansaSteadyTimer = 0;
+    recoveryBoostTimer = 0;
+    boostFx = 0;
     resultCache = null;
 
     input.left = false;
@@ -1637,6 +1680,9 @@
     state = 'airborne';
     activeFansa = null;
     activeBreeze = null;
+    fansaBoostTimer = 0;
+    fansaSteadyTimer = 0;
+    recoveryBoostTimer = 0;
     idol.takeoffX = idol.x;
     idol.airPoseCooldown = 0.12;
     btnLeft.classList.remove('nudge');
@@ -2153,6 +2199,12 @@
     const dt = dtClamped * slowMo;
     shake = Math.max(0, shake - dtClamped * 32);
     flashAlpha = Math.max(0, flashAlpha - dtClamped * 1.6);
+    if (state === 'running') {
+      if (fansaBoostTimer > 0) fansaBoostTimer = Math.max(0, fansaBoostTimer - dt);
+      if (fansaSteadyTimer > 0) fansaSteadyTimer = Math.max(0, fansaSteadyTimer - dt);
+      if (recoveryBoostTimer > 0) recoveryBoostTimer = Math.max(0, recoveryBoostTimer - dt);
+    }
+    if (boostFx > 0) boostFx = Math.max(0, boostFx - dtClamped * (state === 'running' ? 0.62 : 1.15));
 
     if (state === 'title') {
       idol.x = 120;
@@ -2189,9 +2241,15 @@
       }
 
       const ramp = Math.min(1.0, Math.max(0.0, (elapsed - 0.5) / 1.2));
-      let torque = idol.driftDir * 0.58 * ramp;
+      const steadyFade = fansaSteadyTimer > 0 ? Math.max(0, 1 - fansaSteadyTimer / 0.45) : 1;
+      let torque = idol.driftDir * 0.58 * ramp * steadyFade;
 
-      if (activeBreeze && Math.abs(idol.angle) > 0.25) {
+      // Gentle upright cushion while fansa boost is active & player isn't steering
+      if (fansaSteadyTimer > 0 && !input.left && !input.right) {
+        torque += -idol.angle * 3.8;
+      }
+
+      if (activeBreeze && fansaSteadyTimer <= 0 && Math.abs(idol.angle) > 0.25) {
         torque += Math.sign(idol.angle) * 0.55;
       }
 
@@ -2220,6 +2278,10 @@
         idol.wasTilted = false;
         idol.driftDir *= -1;
         idol.aura += 35;
+        recoveryBoostTimer = Math.max(recoveryBoostTimer, 0.72);
+        trolley.v = Math.min(SPEED_BOOST, Math.max(trolley.v + 55, SPEED_GOOD + 40));
+        boostFx = Math.max(boostFx, 0.62);
+        playBoostWhoosh(0.65);
         playTone(620, 920, 0.12, 'triangle', 0.06);
         spawnParticles(idol.x, DECK_Y - 56, 12, { colors: ['#fde047', '#34d399', '#ffffff'], maxSpd: 160, grav: 35 });
         addPopup(idol.x, idol.y - 148, 'NICE! 復帰加速', '#34d399', 22, { follow: true, life: 1.75 });
@@ -2254,8 +2316,49 @@
         btnRight.classList.toggle('nudge', idol.angle < 0);
       }
 
-      if (trolley.v < targetV) trolley.v = Math.min(targetV, trolley.v + (trolley.v < 360 ? 1050 : 440) * dt);
-      else trolley.v = Math.max(targetV, trolley.v - 520 * dt);
+      const inJumpZonePre = trolley.x >= STAGE_LEFT - 820;
+      let effectiveTargetV = targetV;
+      if (fansaBoostTimer > 0 && !inJumpZonePre) {
+        const fRatio = fansaBoostTimer >= 0.85 ? 1 : (fansaBoostTimer / 0.85);
+        const smoothF = fRatio * fRatio * (3 - 2 * fRatio);
+        effectiveTargetV = Math.max(effectiveTargetV, SPEED_GOOD + (SPEED_BOOST - SPEED_GOOD) * smoothF);
+      } else if (recoveryBoostTimer > 0 && absAng <= 0.28 && !inJumpZonePre) {
+        const rRatio = Math.min(1, recoveryBoostTimer / 0.45);
+        effectiveTargetV = Math.max(effectiveTargetV, SPEED_GOOD + (SPEED_RECOVERY - SPEED_GOOD) * rRatio);
+      }
+      // Keep jump-zone takeoff velocity reliable around SPEED_GOOD so the dashed arc stays accurate
+      if (inJumpZonePre && fansaBoostTimer > 0) {
+        const jT = Math.max(0, 1 - (trolley.x - (STAGE_LEFT - 820)) / 520);
+        effectiveTargetV = Math.max(effectiveTargetV, SPEED_GOOD + (SPEED_BOOST - SPEED_GOOD) * jT * 0.65);
+      }
+
+      if (trolley.v < effectiveTargetV) {
+        const accelRate = trolley.v < 360 ? 1050 : ((fansaBoostTimer > 0 || recoveryBoostTimer > 0) ? 780 : 440);
+        trolley.v = Math.min(effectiveTargetV, trolley.v + accelRate * dt);
+      } else {
+        // Taper speed smoothly instead of slamming on the brakes after boost or light distraction
+        const decelRate = trolley.v > SPEED_GOOD + 4 ? 260 : 520;
+        trolley.v = Math.max(effectiveTargetV, trolley.v - decelRate * dt);
+      }
+
+      // Keep continuous visual rush & wheel sparks alive while boosted!
+      if (fansaBoostTimer > 0.1 || recoveryBoostTimer > 0.1) {
+        boostFx = Math.max(boostFx, fansaBoostTimer > 0 ? 0.68 : 0.42);
+        if (Math.random() < (fansaBoostTimer > 0 ? 0.72 : 0.40)) {
+          spawnParticles(trolley.x - 42, FLOOR_Y - 12, 1, {
+            ang: Math.PI + (Math.random() - 0.5) * 0.35,
+            spread: 0.45,
+            minSpd: 140,
+            maxSpd: 310,
+            life: 0.24,
+            lifeVar: 0.14,
+            grav: 110,
+            colors: [THEME.trim, THEME.accent, '#ffffff'],
+            size: 2.8,
+            sizeVar: 2.0
+          });
+        }
+      }
 
       trolley.x += trolley.v * dt;
       trolley.wheelAngle += (trolley.v * dt) / 14;
@@ -2323,11 +2426,23 @@
           if (activeFansa) {
             activeFansa = null;
             idol.fansaCount++;
+            // Turbo rush + brief upright grace so fansa feels FASTER, never sluggish!
+            fansaBoostTimer = 1.65;
+            fansaSteadyTimer = 1.05;
+            idol.angle *= 0.45;
+            idol.angVel *= 0.2;
+            trolley.v = Math.min(SPEED_BOOST, Math.max(trolley.v + 100, 715));
+            boostFx = 1.0;
+            shake = Math.max(shake, 2.8);
+            spawnRing(trolley.x - 16, DECK_Y - 46, 118, THEME.accent);
             playKira(idol.fansaCount);
+            playBoostWhoosh(1.0);
             playCheer(false);
-            addPopup(idol.x, idol.y - 158, idol.fansaCount >= 3 ? 'ファンサ満点!!' : 'キラーン！ +5点', '#f472b6', 25, { follow: true, life: 1.8 });
-            spawnParticles(idol.x + 14, idol.y - 98, 22, { colors: ['#fef08a', '#f472b6', '#ffffff'], maxSpd: 250, grav: 20, shape: 'star', size: 4.5, sizeVar: 3 });
+            addPopup(idol.x, idol.y - 158, idol.fansaCount >= 3 ? 'ファンサ満点!! 超加速' : 'キラーン！ +5点 加速!!', '#f472b6', 25, { follow: true, life: 1.8 });
+            spawnParticles(idol.x + 14, idol.y - 98, 24, { colors: ['#fef08a', '#f472b6', '#ffffff'], maxSpd: 260, grav: 20, shape: 'star', size: 4.5, sizeVar: 3 });
           } else {
+            // Keep casual キメッ！ taps feeling snappy with a light visual breeze kick
+            boostFx = Math.max(boostFx, 0.34);
             playTone(520, 680, 0.09, 'sine', 0.05);
             addPopup(idol.x, idol.y - 134, 'キメッ！', '#fef08a', 18, { follow: true, life: 0.9, tag: 'kime' });
           }
@@ -2344,8 +2459,9 @@
       const targetFocusX = Math.min(STAGE_RIGHT - logicalW * 0.45, idol.x + leadX);
       camFocusX += (targetFocusX - camFocusX) * Math.min(1, dtClamped * 9);
       camFocusY += ((isPortrait ? -135 : -132) - camFocusY) * Math.min(1, dtClamped * 6);
-      const targetZoom = isPortrait ? 0.96 : (1.0 - Math.min(0.04, (trolley.v / 1400) * 0.05));
-      camZoom += (targetZoom - camZoom) * Math.min(1, dtClamped * 5);
+      const zoomKick = boostFx * (isPortrait ? 0.045 : 0.06);
+      const targetZoom = (isPortrait ? 0.96 : (1.0 - Math.min(0.04, (trolley.v / 1400) * 0.05))) - zoomKick;
+      camZoom += (targetZoom - camZoom) * Math.min(1, dtClamped * (boostFx > 0.2 ? 6.5 : 5));
     } else if (state === 'airborne') {
       elapsed += dt;
       if (idol.poseTimer > 0) idol.poseTimer -= dtClamped;
@@ -3226,15 +3342,28 @@
       ctx.restore();
     }
 
-    const speedRatio = (state === 'running') ? Math.max(0, (trolley.v - 380) / 280) : (state === 'airborne' ? 0.55 : 0);
-    if (speedRatio > 0.1) {
+    const speedRatio = (state === 'running') ? Math.max(0, (trolley.v - 310) / 340) : (state === 'airborne' ? 0.62 : 0);
+    const rush = (state === 'running' || state === 'airborne') ? boostFx : 0;
+    if (speedRatio > 0.08 || rush > 0.04) {
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 255, 255, ${speedRatio * 0.18})`;
-      ctx.lineWidth = 1.6;
-      for (let i = 0; i < 16; i++) {
-        const sy = (i * 57 + 15) % logicalH;
-        const sx = ((i * 193 - globalTime * (1200 + speedRatio * 900)) % (logicalW + 200) + (logicalW + 200)) % (logicalW + 200) - 100;
-        const len = 55 + speedRatio * 110;
+      ctx.lineCap = 'round';
+      const lineCount = Math.round(16 + rush * 18);
+      const baseAlpha = Math.min(0.42, speedRatio * 0.20 + rush * 0.20);
+      for (let i = 0; i < lineCount; i++) {
+        const isAccent = rush > 0.08 && (i % 3 === 0);
+        const sy = (i * 53 + (i % 5) * 19 + 15) % logicalH;
+        const lineSpd = 1280 + speedRatio * 950 + rush * 1250 + (i % 4) * 190;
+        const sx = ((i * 193 - globalTime * lineSpd) % (logicalW + 340) + (logicalW + 340)) % (logicalW + 340) - 120;
+        const len = 62 + speedRatio * 115 + rush * 155;
+        if (isAccent) {
+          ctx.strokeStyle = (i % 6 === 0) ? THEME.trim : THEME.accent;
+          ctx.globalAlpha = Math.min(0.55, rush * 0.48);
+          ctx.lineWidth = 2.2 + rush * 1.4;
+        } else {
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = baseAlpha;
+          ctx.lineWidth = 1.6 + rush * 0.9;
+        }
         ctx.beginPath();
         ctx.moveTo(sx, sy);
         ctx.lineTo(sx - len, sy);
@@ -3760,11 +3889,26 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(-48, DECK_Y, 96, 38);
 
+    if (state === 'running' && boostFx > 0.05) {
+      const slipLen = 58 + boostFx * 125;
+      const slipGrad = ctx.createLinearGradient(-46, 0, -46 - slipLen, 0);
+      slipGrad.addColorStop(0, THEME.trim);
+      slipGrad.addColorStop(0.35, THEME.accent);
+      slipGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.75, boostFx * 0.72);
+      ctx.fillStyle = slipGrad;
+      ctx.fillRect(-46 - slipLen, DECK_Y + 9, slipLen, 12);
+      ctx.fillRect(-46 - slipLen * 0.65, -20, slipLen * 0.65, 8);
+      ctx.restore();
+    }
+
     ctx.fillStyle = THEME.coatBright;
     ctx.fillRect(-44, DECK_Y + 12, 88, 6);
-    ctx.fillStyle = '#fde047';
-    const chaser = (globalTime * 180) % 72;
-    ctx.fillRect(-40 + chaser, DECK_Y + 12, 16, 6);
+    ctx.fillStyle = boostFx > 0.25 ? '#ffffff' : '#fde047';
+    const chaserSpd = 180 + boostFx * 360;
+    const chaser = (globalTime * chaserSpd) % 72;
+    ctx.fillRect(-40 + chaser, DECK_Y + 12, boostFx > 0.25 ? 24 : 16, 6);
 
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 3.5;
