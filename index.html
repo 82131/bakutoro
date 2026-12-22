@@ -1792,7 +1792,7 @@
       } else if (wasOffStage || wasLate || idol.forgotJump) {
         awKey = 'aw_center';
         awTitle = 'あなたが立った場所が世界の中心';
-        awComment = '外したはずなのに、気づいたらそこがセンターだった。世界があなたに合わせる。';
+        awComment = '世界があなたを中心に回っているので問題なし。';
         awPopup = 'そこがセンター!!';
         awPopupColor = '#fde047';
       } else if (idol.fansaCount >= 3 && idol.airFansaCount >= 2) {
@@ -1811,7 +1811,7 @@
       } else if (idol.fansaCount === 0 && !idol.leftGreenZone) {
         awKey = 'aw_silent';
         awTitle = '静寂の覇者・圧巻のオーラ';
-        awComment = '何もしていないのに、ドーム全員が息をのんだ。静けさだけで支配する絶対王者。';
+        awComment = 'ドーム全員が息をのんだ。静けさだけで支配する絶対王者。';
         awPopup = '静寂の覇者';
         awPopupColor = '#d9f99d';
         awSuper = false;
@@ -1869,7 +1869,6 @@
     const isDoubleFlipSuccess = isFlipSuccess && fullFlips >= 2;
     const isWipeoutOnStage = !isOffStage && deg > 30;
     const isLandingMiss = isOffStage || isWipeoutOnStage;
-    const isLongJumpLand = !idol.forgotJump && !isOffStage && !isWipeoutOnStage && idol.takeoffX <= STAGE_LEFT - 410;
     const isHalfFlipMiss = !isOffStage && isWipeoutOnStage && !idol.forgotJump && Math.abs(idol.cumSpin) >= 2.2;
     idol.fullFlipsFinal = fullFlips;
 
@@ -1919,8 +1918,8 @@
       rank = 'B';
       outcomeKey = 'forced_save';
       score = Math.max(58, Math.min(67, Math.round(distScore + angScore + fansaBonus + auraScore - 8)));
-      title = '強制排出フィニッシュ';
-      comment = '降車ボタン押し忘れからの奇跡の着地！危なかったけどちゃんとステージに着いた。';
+      title = 'うっかり飛び忘れセーフ';
+      comment = '危なかったけどちゃんとステージに着いた。ジャンプはちゃんとやろうね！';
     } else if (hasAllFansa && isLandingMiss) {
       rank = 'C';
       outcomeKey = isOffStage ? 'fansa_miss_off' : 'fansa_miss_stage';
@@ -1935,14 +1934,9 @@
     } else if (isOffStage) {
       score = Math.min(28, Math.round(10 + fansaBonus * 0.6 + idol.aura / 35));
       rank = 'E';
-      outcomeKey = idol.x > STAGE_RIGHT ? 'overshoot' : 'short';
-      if (idol.x > STAGE_RIGHT) {
-        title = 'お手振りスルー退場';
-        comment = '優雅に手を振りながら、そのまま舞台袖へ消えていった。';
-      } else {
-        title = 'そこ、ステージじゃないです';
-        comment = '手前の床で堂々とポーズ。ライトだけが空っぽの立ち位置を照らしていた。';
-      }
+      outcomeKey = 'short';
+      title = 'そこ、ステージじゃないです';
+      comment = '手前の床で堂々とポーズ。ライトだけが空っぽの立ち位置を照らしていた。';
     } else {
       score = Math.max(5, Math.min(100, Math.round(distScore + angScore + fansaBonus + auraScore - forgotPen)));
 
@@ -1997,25 +1991,19 @@
         rank = 'S';
         outcomeKey = 'craftsman';
         title = '職人肌・真顔の完璧着地';
-        comment = '1ミリもズレていない。ただしファンサは置いてきた。';
+        comment = 'ブレない姿勢と完璧な着地。ただしファンサは置いてきた。';
       } else if (score >= 80) {
         if (!onMarkForSSS && score >= 90) score = 89;
         rank = 'S';
         outcomeKey = 'hero';
         title = '伝説の幕開け・風を操る者';
-        comment = '完璧。会場はみんなあなたの虜。';
+        comment = '圧巻。会場はみんなあなたの虜。';
       } else if (hasAllFansa) {
         score = Math.max(68, Math.min(79, score));
         rank = 'A';
         outcomeKey = 'fansa_king';
         title = 'ファンサ王・全員ロックオン';
         comment = '完璧なファンサで客席を撃ち抜き、華麗に着地。';
-      } else if (isLongJumpLand) {
-        score = Math.max(68, Math.min(79, score));
-        rank = 'A';
-        outcomeKey = 'long_jump';
-        title = '気合い先行・ロングジャンプ';
-        comment = 'ちょっと早かったが、驚異の跳躍力でねじ込んだ。';
       } else if (score >= 68) {
         rank = 'A';
         outcomeKey = 'cool';
@@ -2025,7 +2013,7 @@
         rank = 'B';
         outcomeKey = 'cute';
         title = 'おっとっと系・愛され降臨';
-        comment = '着地はちょっとよろけたけど、かわいいので問題なし。';
+        comment = 'ちょっとズレたけど、かわいいので問題なし。';
       }
     }
 
@@ -2037,7 +2025,7 @@
     // 2. ギリ届きセーフ (edge_save)
     // 3. ハートポーズ (heartUnlocked)
     // 4. Default outcome pose
-    const isSpecificMissPose = ['late_fail', 'late_safe', 'trolley_buddy', 'forced_save', 'half_flip_miss', 'fansa_miss_off', 'fansa_miss_stage', 'overshoot', 'short', 'bow', 'shuffle'].includes(outcomeKey);
+    const isSpecificMissPose = ['late_fail', 'late_safe', 'trolley_buddy', 'forced_save', 'half_flip_miss', 'fansa_miss_off', 'fansa_miss_stage', 'short', 'bow', 'shuffle'].includes(outcomeKey);
     if (!isSpecificMissPose) {
       if (idol.edgeSave) idol.poseOverride = 'edge_save';
       else if (idol.heartUnlocked) idol.poseOverride = 'heart';
@@ -2134,16 +2122,6 @@
       spawnPersistentConfetti(idol.x, STAGE_Y, 34, ['#f8fafc', '#cbd5e1', '#fde047'], 340);
       spawnRing(idol.x, STAGE_Y, 102, '#e2e8f0');
       addPopup(idol.x, idol.y - 144, '精密着地◎', '#f8fafc', 25);
-    } else if (outcomeKey === 'long_jump') {
-      idol.landedType = 'good';
-      idol.angle = normAng * 0.25;
-      idol.vx = 135;
-      shake = 4;
-      flashAlpha = 0.22;
-      playCheer(true);
-      spawnPersistentConfetti(idol.x, STAGE_Y, 44, ['#fb923c', '#fde047', '#f8fafc'], 410);
-      spawnRing(idol.x, STAGE_Y, 104, '#fb923c');
-      addPopup(idol.x, idol.y - 146, '大跳躍セーフ!!', '#fb923c', 26);
     } else if (outcomeKey === 'forced_save') {
       idol.landedType = 'forced_save';
       idol.angle = normAng * 0.25;
@@ -2154,7 +2132,7 @@
       playTone(392, 659.25, 0.22, 'triangle', 0.09);
       spawnPersistentConfetti(idol.x, STAGE_Y, 30, ['#fde68a', '#fb923c', '#e2e8f0'], 340);
       spawnRing(idol.x, STAGE_Y, 96, '#fde68a');
-      addPopup(idol.x, idol.y - 142, '奇跡の強制着地！', '#fde047', 24);
+      addPopup(idol.x, idol.y - 142, 'うっかりセーフ！', '#fde047', 24);
     } else if (outcomeKey === 'trolley_buddy') {
       idol.landedType = 'trolley_buddy';
       idol.angle = 0;
@@ -2257,15 +2235,6 @@
       cameraFlashes.push({ x: idol.x - 42, y: idol.y - 96, r: 34, life: 0.45, maxLife: 0.45 });
       cameraFlashes.push({ x: idol.x + 48, y: idol.y - 108, r: 28, life: 0.55, maxLife: 0.55 });
       addPopup(idol.x, idol.y - 146, 'ダブルピース！', '#f472b6', 26);
-    } else if (outcomeKey === 'overshoot') {
-      idol.landedType = 'wave_exit';
-      idol.angle = 0;
-      idol.vx = 180;
-      shake = 2;
-      playCheer(false);
-      playTone(520, 680, 0.18, 'sine', 0.08);
-      spawnParticles(idol.x, idol.y - 82, 10, { ang: Math.PI, spread: 1.2, minSpd: 40, maxSpd: 140, life: 0.9, grav: -10, shape: 'note', colors: ['#7dd3fc', '#fde047', '#f8fafc'], size: 5.5 });
-      addPopup(Math.min(idol.x, STAGE_RIGHT - 90), idol.y - 140, 'お手振り退場！', '#7dd3fc', 24);
     } else if (outcomeKey === 'short') {
       idol.landedType = 'wrong_spot';
       idol.angle = 0;
@@ -2355,7 +2324,7 @@
     else if (k === 'king') { cardEl.classList.add('royal'); }
     else if (k === 'hero' || k === 'solo_acro' || k === 'craftsman') { cardEl.classList.add('rank-s'); }
     else if (k === 'fansa_king' || k === 'fansa_miss_stage' || k === 'fansa_miss_off') { rankEl.classList.add('rank-pink'); cardEl.classList.add('rank-pink'); }
-    else if (k === 'long_jump' || k === 'half_flip_miss') { cardEl.classList.add('rank-orange'); }
+    else if (k === 'half_flip_miss') { cardEl.classList.add('rank-orange'); }
     else if (k === 'trolley_buddy') { cardEl.classList.add('rank-danger'); }
     else if (k === 'cool' || k === 'bow' || k === 'forced_save') { cardEl.classList.add('rank-warm'); }
     else if (k === 'late_safe' || k === 'late_fail') { rankEl.classList.add('rank-late'); cardEl.classList.add('rank-late'); }
@@ -2954,13 +2923,6 @@
             shape: 'star', size: 3.4, sizeVar: 1.2, colors: ['#f8fafc', '#fde047']
           });
         }
-      } else if (idol.outcomeKey === 'long_jump') {
-        if (Math.random() < 0.22) {
-          spawnParticles(idol.x - 90, STAGE_Y - 12 - Math.random() * 70, 1, {
-            ang: -0.2, spread: 0.35, minSpd: 110, maxSpd: 210, life: 1.0, grav: -12,
-            shape: 'confetti', size: 3.8, sizeVar: 1.8, colors: ['#fb923c', '#fde047', '#ffffff']
-          });
-        }
       } else if (idol.outcomeKey === 'trolley_buddy') {
         if (Math.random() < 0.12) {
           spawnParticles(idol.x + (Math.random() - 0.5) * 80, idol.y - 40 - Math.random() * 60, 1, {
@@ -3005,14 +2967,6 @@
           spawnParticles(idol.x + (Math.random() - 0.5) * 210, idol.y - 190, 1, {
             ang: Math.PI / 2, spread: 0.12, minSpd: 48, maxSpd: 82, life: 1.6, grav: 35,
             shape: 'drop', size: 3.2, sizeVar: 1.2, colors: ['#93c5fd', '#a5b4fc', '#cbd5e1']
-          });
-        }
-      } else if (idol.outcomeKey === 'overshoot') {
-        if (idol.vx > 8 && Math.random() < 0.36) {
-          spawnParticles(idol.x - 16, idol.y - 45 - Math.random() * 55, 1, {
-            ang: Math.PI - 0.1, spread: 0.55, minSpd: 24, maxSpd: 68, life: 1.0, grav: -10,
-            shape: Math.random() < 0.5 ? 'note' : 'star', size: 4.8, sizeVar: 1.5,
-            colors: ['#7dd3fc', '#fde047', '#f8fafc']
           });
         }
       } else if (idol.outcomeKey === 'short') {
@@ -3082,16 +3036,7 @@
         }
       }
 
-      if (idol.landedType === 'wave_exit') {
-        const wingPeekX = STAGE_RIGHT - 28;
-        if (idol.x < wingPeekX) {
-          idol.x += Math.min(idol.vx, 220) * dt;
-          idol.vx = Math.max(55, idol.vx * Math.exp(-0.9 * dt));
-        } else {
-          idol.x = wingPeekX;
-          idol.vx = 0;
-        }
-      } else if (idol.vx > 2) {
+      if (idol.vx > 2) {
         idol.x += idol.vx * dt;
         idol.vx *= Math.exp(-4.2 * dt);
         if (idol.onStage && idol.x > STAGE_RIGHT - 42) {
@@ -3110,10 +3055,6 @@
         targetFocusX = (idol.x + CENTER_X) * 0.5;
         targetZoom = isPortrait ? 0.86 : 0.94;
         targetFocusY = state === 'finished' ? (isPortrait ? -172 : -165) : (isPortrait ? -125 : -125);
-      } else if (idol.landedType === 'wave_exit') {
-        targetFocusX = STAGE_RIGHT - (isPortrait ? 190 : 280);
-        targetZoom = isPortrait ? 0.98 : 1.02;
-        targetFocusY = state === 'finished' ? (isPortrait ? -215 : -224) : (isPortrait ? -160 : -172);
       } else if (idol.poseOverride === 'edge_save') {
         targetFocusX = STAGE_LEFT + (isPortrait ? 115 : 155);
         targetZoom = isPortrait ? 1.02 : 1.06;
@@ -3922,7 +3863,7 @@
       drawResultForegroundFX();
     }
 
-    // Dark stage-wing curtain at STAGE_RIGHT for お手振りスルー退場
+    // Dark stage-wing curtain at STAGE_RIGHT
     if (STAGE_RIGHT < viewRight + 160) {
       ctx.save();
       const curX = STAGE_RIGHT - 4;
@@ -4396,7 +4337,6 @@
     const isDoublePeace = isEnded && idol.landedType === 'double_peace';
     const isBow = isEnded && idol.landedType === 'bow';
     const isShuffle = isEnded && idol.landedType === 'shuffle';
-    const isWaveExit = isEnded && idol.landedType === 'wave_exit';
     const isWrongSpot = isEnded && idol.landedType === 'wrong_spot';
     const isLateFail = isEnded && (idol.landedType === 'late_fail' || idol.landedType === 'trolley_buddy');
     const isLateAwkward = isEnded && idol.landedType === 'late_safe';
@@ -4795,7 +4735,7 @@
       ctx.beginPath();
       ctx.ellipse(-6, -104 + crouch, 2.4, 4.2, 0.2, 0, Math.PI * 2);
       ctx.fill();
-    } else if (isWaveExit || isWrongSpot) {
+    } else if (isWrongSpot) {
       ctx.beginPath();
       ctx.arc(7, -100 + crouch, 2.6, Math.PI, Math.PI * 2);
       ctx.stroke();
@@ -4842,11 +4782,6 @@
       elbowX = 10; elbowY = -66 + crouch;
       handX = 10; handY = -48 + crouch;
       showMic = true;
-    } else if (isWaveExit) {
-      const wave = Math.sin(globalTime * 10.5) * 9;
-      elbowX = 18; elbowY = -92 + crouch;
-      handX = 22 + wave; handY = -114 + crouch;
-      showMic = false;
     } else if (isWrongSpot) {
       elbowX = 18; elbowY = -92 + crouch;
       handX = 26; handY = -116 + crouch;
