@@ -721,6 +721,323 @@
       padding: 10px 30px;
       font-size: 14px;
     }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 99px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: transform 0.12s, background 0.12s, border-color 0.12s;
+    }
+    .secondary-btn:hover { background: rgba(30, 41, 59, 0.92); border-color: rgba(253, 224, 71, 0.65); transform: translateY(-1px); }
+    .secondary-btn:active { transform: scale(0.95); }
+    .secondary-btn.tiny { padding: 7px 14px; font-size: 12px; }
+    .secondary-btn.danger { border-color: rgba(244, 63, 94, 0.55); color: #fda4af; }
+    .secondary-btn.danger.confirm { background: rgba(190, 18, 60, 0.85); color: #fff; border-color: #fda4af; }
+    .secondary-btn.toggle-on { border-color: #fde047; color: #fef08a; background: rgba(120, 53, 15, 0.52); }
+
+    .title-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .res-progress {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin: 0 0 6px;
+    }
+    .res-progress span {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 2px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .res-progress span.rose {
+      background: rgba(159, 18, 57, 0.35);
+      border-color: rgba(253, 224, 71, 0.55);
+      color: #fef08a;
+    }
+
+    .res-hint {
+      font-size: 10.5px;
+      color: #fde68a;
+      background: rgba(253, 224, 71, 0.08);
+      border: 1px solid rgba(253, 224, 71, 0.24);
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin: 0 0 8px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .result-actions .retry-btn { padding: 9px 18px; font-size: 13px; }
+    .result-actions .secondary-btn { padding: 9px 14px; font-size: 12.5px; }
+
+    /* Rose Crimson x Gold Result Card */
+    .result-card.rose-theme {
+      background: linear-gradient(155deg, rgba(64, 6, 22, 0.94) 0%, rgba(28, 4, 14, 0.95) 100%);
+      border: 1.8px solid rgba(253, 224, 71, 0.88);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.72), 0 0 34px rgba(190, 18, 60, 0.55), 0 0 16px rgba(253, 224, 71, 0.32);
+    }
+    .result-card.rose-theme .stat-item {
+      background: rgba(159, 18, 57, 0.22);
+      border-color: rgba(253, 224, 71, 0.28);
+    }
+    .result-card.rose-theme .stat-item .k { color: #fda4af; }
+
+    /* Dex (図鑑) Modal */
+    #dex-overlay {
+      z-index: 25;
+      padding: 12px;
+      background: rgba(4, 6, 14, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .dex-panel {
+      width: min(96%, 640px);
+      max-height: 90%;
+      display: flex;
+      flex-direction: column;
+      background: rgba(11, 14, 30, 0.96);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .dex-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .dex-title { font-size: 16px; font-weight: 900; color: #fef08a; }
+    .dex-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px 0;
+    }
+    .dex-tab {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border-radius: 9px 9px 0 0;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dex-tab.active {
+      background: rgba(220, 38, 38, 0.28);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fff;
+    }
+    .dex-tab.active.aw {
+      background: rgba(101, 163, 13, 0.28);
+      border-color: rgba(163, 230, 53, 0.72);
+      color: #ecfccb;
+    }
+    .dex-grid {
+      padding: 10px 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+      flex: 1;
+      text-align: left;
+    }
+    .dex-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .dex-item.locked { opacity: 0.72; background: rgba(15, 23, 42, 0.55); }
+    .dex-item .dk { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; color: #fde047; margin-bottom: 3px; }
+    .dex-item.locked .dk { color: #94a3b8; }
+    .dex-item .dt { font-size: 12px; font-weight: 900; color: #f8fafc; line-height: 1.25; }
+    .dex-item .dh { font-size: 10px; color: #cbd5e1; margin-top: 3px; line-height: 1.3; }
+    .dex-footer {
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(6, 8, 18, 0.65);
+    }
+    .dex-special-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Rose Intro Overlay */
+    #rose-intro {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at center, #2d0411 0%, #050205 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: roseFadeIn 0.45s ease;
+    }
+    #rose-intro.hidden { display: none; }
+    #rose-intro .j-word {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(44px, 11vw, 84px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #fef08a;
+      text-shadow: 0 0 28px rgba(225, 29, 72, 0.95), 0 0 60px rgba(159, 18, 57, 0.7), 0 2px 0 #4c0519;
+    }
+    #rose-intro .j-sub {
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(254, 205, 211, 0.85);
+      letter-spacing: 0.08em;
+    }
+
+    /* v13: Result card compact & natural wrapping */
+    .result-title {
+      font-size: clamp(14px, 3.4vw, 18.5px);
+      font-weight: 900;
+      text-align: left;
+      line-height: 1.25;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .result-comment {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      text-align: left;
+      margin-top: 2px;
+      line-height: 1.38;
+    }
+    .res-progress span { white-space: nowrap; }
+    .res-progress span.crown {
+      background: rgba(161, 98, 7, 0.38);
+      border-color: rgba(253, 224, 71, 0.68);
+      color: #fef08a;
+    }
+    .secondary-btn, .primary-btn, .retry-btn, .dex-tab {
+      white-space: nowrap;
+    }
+
+    /* v13: Landscape throne mode -> card left, throne+idol+帝王降臨 right */
+    @media (min-width: 721px) and (orientation: landscape) {
+      #result-overlay.throne-layout {
+        align-items: flex-start;
+        justify-content: center;
+        padding: 18px 24px;
+        background: linear-gradient(90deg, rgba(5, 6, 15, 0.62) 0%, rgba(5, 6, 15, 0.14) 50%, rgba(5, 6, 15, 0.04) 100%);
+      }
+      #result-overlay.throne-layout .result-card {
+        width: min(44%, 400px);
+      }
+    }
+
+    /* v13: Mobile portrait throne -> ultra-compact top card */
+    @media (max-width: 720px), (orientation: portrait) {
+      #result-overlay.throne-layout {
+        padding-top: max(8px, env(safe-area-inset-top));
+      }
+      #result-overlay.throne-layout .result-card {
+        padding: 9px 12px;
+        width: min(96%, 390px);
+      }
+      #result-overlay.throne-layout .stats-grid {
+        margin: 5px 0 7px;
+        gap: 4px;
+      }
+      #result-overlay.throne-layout .stat-item {
+        padding: 4px 7px;
+      }
+    }
+
+    /* v13: Rose intro canvas */
+    #rose-intro-canvas {
+      width: min(86vw, 480px);
+      height: auto;
+      display: block;
+    }
+
+    /* v13: Dex item tap-to-hint */
+    .dex-item.locked {
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dex-item.locked:hover {
+      border-color: rgba(253, 224, 71, 0.45);
+      background: rgba(30, 41, 59, 0.68);
+    }
+    .dex-item .dt {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      line-height: 1.28;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .dex-item .dh {
+      font-size: 10px;
+      color: #fde68a;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .dex-item .dk span { white-space: nowrap; }
+    .dex-grid {
+      grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+    }
+
+
+    #aura-label {
+      transition: color 0.25s, text-shadow 0.25s;
+    }
+    #aura-label.aura-max {
+      color: #fef08a !important;
+      text-shadow: 0 0 8px rgba(253, 224, 71, 0.9), 0 0 16px rgba(251, 191, 36, 0.55);
+      animation: auraHudPulse 1.1s ease-in-out infinite alternate;
+    }
+    #aura-label.aura-max.awakened {
+      color: #ecfccb !important;
+      text-shadow: 0 0 8px rgba(163, 230, 53, 0.95), 0 0 16px rgba(253, 224, 71, 0.65);
+    }
+    @keyframes auraHudPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.25); }
+    }
+
+    @keyframes roseFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
   </style>
 </head>
 <body>
@@ -789,7 +1106,10 @@
         <div class="how-chip"><b>★ボタン / Space</b> 文字が出たらファンサ＆<b>降臨ジャンプ</b></div>
       </div>
 
-      <button class="primary-btn" id="start-btn">本番スタート</button>
+      <div class="title-actions">
+        <button class="primary-btn" id="start-btn">本番スタート</button>
+        <button class="secondary-btn" id="title-dex-btn">図鑑</button>
+      </div>
     </div>
 
     <!-- Result Overlay (top card, character & confetti clearly visible beneath) -->
@@ -810,8 +1130,31 @@
         </div>
         <div class="result-actions">
           <button class="primary-btn retry-btn" id="retry-btn">もう一回走る</button>
+          <button class="secondary-btn" id="res-dex-btn">図鑑</button>
+          <button class="secondary-btn" id="res-title-btn">タイトルへ</button>
         </div>
       </div>
+    </div>
+
+    <!-- Dex Overlay (図鑑) -->
+    <div class="overlay hidden" id="dex-overlay">
+      <div class="dex-panel">
+        <div class="dex-header">
+          <div class="dex-title" id="dex-title">エンディング図鑑</div>
+          <button class="secondary-btn tiny" id="dex-close-btn">閉じる</button>
+        </div>
+
+        <div class="dex-grid" id="dex-grid"></div>
+        <div class="dex-footer">
+          <div class="dex-special-btns" id="dex-special-btns"></div>
+          <button class="secondary-btn tiny danger" id="dex-reset-btn">記録リセット</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rose Intro Overlay -->
+    <div id="rose-intro" class="hidden" aria-label="薔薇イントロ">
+      <canvas id="rose-intro-canvas" width="480" height="320"></canvas>
     </div>
   </div>
 </div>
@@ -1125,7 +1468,10 @@
       awakenedMode = !awakenedMode;
       THEME = awakenedMode ? THEME_AWAKENED : THEME_NORMAL;
       titleH1.classList.toggle('awakened', awakenedMode);
-      if (awakenedMode) {
+      if (roseFxActive && isEndedBg) {
+        ctx.globalAlpha = glow * 0.94;
+        ctx.fillStyle = (i % 2 === 0) ? '#e11d48' : '#f8fafc';
+      } else if (awakenedMode) {
         playKira(3);
         flashAlpha = 0.30;
         spawnParticles(idol.x, idol.y - 72, 22, { colors: ['#bef264', '#a3e635', '#fde047', '#ffffff'], maxSpd: 220, grav: 20, shape: 'star', size: 4.5, sizeVar: 2.5 });
@@ -1277,7 +1623,7 @@
 
   function buildTrack() {
     fansaTriggers = [
-      { x: 1250, label: '「こっち見て！」', fired: false },
+      { x: 1250, label: '「バーンして！」', fired: false },
       { x: 3750, label: '「指さしてー！」', fired: false },
       { x: 6050, label: '「ウインク！」', fired: false }
     ];
@@ -1558,7 +1904,8 @@
 
   function spawnParticles(x, y, count, opts = {}) {
     for (let i = 0; i < count; i++) {
-      if (!opts.persist && particles.length > 760) {
+      const maxPts = isPortrait ? 420 : 640;
+      if (!opts.persist && particles.length > maxPts) {
         const idx = particles.findIndex((pt) => !pt.persist);
         if (idx >= 0) particles.splice(idx, 1);
       }
@@ -1579,6 +1926,7 @@
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * (opts.shape === 'confetti' ? 8 : (opts.shape === 'heart' ? 2.5 : 14)),
         persist: Boolean(opts.persist),
+        auraTrail: Boolean(opts.auraTrail),
         settled: false,
         groundY: landSurface + (Math.random() * 5 - 2),
         flutterFreq: 2.8 + Math.random() * 2.5,
@@ -1616,7 +1964,468 @@
     shake = Math.max(shake, 4.5);
   }
 
+
+  // =========================================================================
+  // v12: Save / Dex (図鑑) / Rose / Emperor Throne / Timer Management
+  // =========================================================================
+  const SAVE_KEY = 'bakutoro_save_v1';
+  const RED_SSS5 = ['fly_fansa', 'angel', 'galaxy', 'air_master', 'king'];
+  const AW_7 = ['awakened', 'aw_angel', 'aw_galaxy', 'aw_center', 'aw_super', 'aw_machine', 'aw_silent'];
+
+  const DEX_LIST = [
+    // SSS+ (8)
+    { key: 'aw_double', mode: 'aw', rank: 'SSS+', title: '伝説のその先へ', hint: '回りながらファンサ…？' },
+    { key: 'aw_angel', mode: 'aw', rank: 'SSS+', title: '大天使降臨・奇跡の翼', hint: '空中で◀を…？' },
+    { key: 'aw_galaxy', mode: 'aw', rank: 'SSS+', title: '物理法則無視・銀河一のアイドル！', hint: '空中で▶を…？' },
+    { key: 'aw_super', mode: 'aw', rank: 'SSS+', title: '全宇宙が虜・スーパーアイドル', hint: '地上も空中も…？' },
+    { key: 'aw_machine', mode: 'aw', rank: 'SSS+', title: 'ファンサ供給過多・最強のファンサマシーン', hint: 'とにかく連打…？' },
+    { key: 'aw_silent', mode: 'aw', rank: 'SSS+', title: '静寂の覇者・圧巻のオーラ', hint: 'ファンサせず…？' },
+    { key: 'aw_center', mode: 'aw', rank: 'SSS+', title: 'あなたが立った場所が世界の中心', hint: 'あえて失敗…？' },
+    { key: 'awakened', mode: 'aw', rank: 'SSS+', title: '覚醒降臨・無敵モード', hint: 'タイトルを…？' },
+    // SSS (5)
+    { key: 'fly_fansa', mode: 'red', rank: 'SSS', title: '飛天アイドル・神のファンサ', hint: '回りながら★…？' },
+    { key: 'angel', mode: 'red', rank: 'SSS', title: '天使降臨・歴史的瞬間', hint: '空中で◀…？' },
+    { key: 'galaxy', mode: 'red', rank: 'SSS', title: '銀河系アイドル・星の煌めき', hint: '空中で▶…？' },
+    { key: 'air_master', mode: 'red', rank: 'SSS', title: '重力を忘れたファンサ職人', hint: '空中で★を…？' },
+    { key: 'king', mode: 'red', rank: 'SSS', title: '爆速王降臨・帝国建国', hint: '完璧に降り立つ…？' },
+    // S (3)
+    { key: 'solo_acro', mode: 'red', rank: 'S', title: '孤高のアクロバット', hint: '見ずに回る…？' },
+    { key: 'craftsman', mode: 'red', rank: 'S', title: '職人肌・真顔の完璧着地', hint: 'ファンサなしで…？' },
+    { key: 'hero', mode: 'red', rank: 'S', title: '伝説の幕開け・風を操る者', hint: 'いい姿勢のまま…？' },
+    // A (1)
+    { key: 'cool', mode: 'red', rank: 'A', title: '華麗着地', hint: 'きれいに着地…？' },
+    // B (1)
+    { key: 'cute', mode: 'red', rank: 'B', title: 'おっとっと系・愛され降臨', hint: '少しズレても…？' },
+    // C (3)
+    { key: 'half_flip_miss', mode: 'red', rank: 'C', title: 'あと半回転！伝説未遂', hint: '回りきれず…？' },
+    { key: 'bow', mode: 'red', rank: 'C', title: '最敬礼フィニッシュ', hint: '前傾のまま…？' },
+    { key: 'fansa_miss_stage', mode: 'red', rank: 'C', title: '焦りは見せないダブルピース', hint: '全部応えて失敗…？' },
+    // D (1)
+    { key: 'shuffle', mode: 'red', rank: 'D', title: 'ドヤ顔ごまかしステップ', hint: '後傾のまま…？' },
+    // E (3)
+    { key: 'short', mode: 'red', rank: 'E', title: 'そこ、ステージじゃないです', hint: '早めに飛ぶと…？' },
+    { key: 'late_fail', mode: 'red', rank: 'E', title: 'ジュニアからやり直し！', hint: '遅れてさらに…？' },
+    { key: 'trolley_buddy', mode: 'red', rank: 'E', title: 'トロッコと運命共同体', hint: '最後まで飛ばず…？' }
+  ];
+  const DEX_RED_UNIQUE = DEX_LIST.filter(d => d.mode === 'red' && d.key !== 'fansa_miss_off');
+  const DEX_AW_UNIQUE = DEX_LIST.filter(d => d.mode === 'aw');
+
+  function defaultSave() {
+    return {
+      discovered: {},
+      kingCount: 0,
+      awCount: 0,
+      roseUnlockedRed: false,
+      roseUnlockedAw: false,
+      roseSeen: false,
+      roseEnabled: true,
+      throneEnabled: true
+    };
+  }
+
+  let saveData = defaultSave();
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.roseSeen === undefined) {
+          const legacyKey = 'jul' + 'ietSeen';
+          if (parsed[legacyKey] !== undefined) parsed.roseSeen = parsed[legacyKey];
+        }
+        saveData = Object.assign(defaultSave(), parsed);
+      }
+    } catch (e) {}
+  }
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+  }
+  loadSave();
+
+  let sceneTimers = [];
+  function scheduleSceneTimer(fn, ms) {
+    const id = setTimeout(fn, ms);
+    sceneTimers.push(id);
+    return id;
+  }
+  function clearSceneTimers() {
+    for (const id of sceneTimers) clearTimeout(id);
+    sceneTimers = [];
+  }
+
+  let roseFxActive = false;
+  let throneFxActive = false;
+  let throneRise = 0;
+  let roseIntroSkipFn = null;
+  let dexTabMode = 'red';
+  let resetConfirmArm = false;
+  let resetConfirmTimer = null;
+
+  function normDexKey(k) {
+    return (k === 'fansa_miss_off' || k === 'fansa_miss_stage') ? 'fansa_miss_stage' : k;
+  }
+
+  function hasAwDiscovered() {
+    return saveData.awCount > 0 || DEX_AW_UNIQUE.some(d => saveData.discovered[d.key]);
+  }
+
+  function recordOutcome(key) {
+    if (!key) return;
+    const nk = normDexKey(key);
+    saveData.discovered[nk] = true;
+    if (key === 'king') saveData.kingCount = (saveData.kingCount || 0) + 1;
+    if (key === 'awakened' || key.startsWith('aw_')) saveData.awCount = (saveData.awCount || 0) + 1;
+
+    if (saveData.kingCount >= 3) saveData.roseUnlockedRed = true;
+    if (saveData.awCount >= 5) saveData.roseUnlockedAw = true;
+    persistSave();
+  }
+
+  function playRoseChime() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const notes = [293.66, 440.0, 523.25, 659.25, 880.0, 1046.5, 1318.5];
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.08;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = i >= 4 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.075, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 1.5);
+      });
+    } catch (e) {}
+  }
+
+  function drawRoseIntroFrame(progress) {
+    const ic = document.getElementById('rose-intro-canvas');
+    if (!ic) return;
+    const g = ic.getContext('2d');
+    const w = ic.width, h = ic.height;
+    g.clearRect(0, 0, w, h);
+    g.save();
+    g.translate(w / 2, h / 2 + 18);
+    const p = Math.min(1, progress);
+    g.strokeStyle = '#14532d';
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(-120, 95);
+    g.quadraticCurveTo(-40, 20, 0, -10);
+    g.quadraticCurveTo(40, -40, 120 * p, -85 * p);
+    g.stroke();
+    for (const side of [-1, 1]) {
+      g.save();
+      g.rotate(side * 0.72);
+      g.scale(0.6 + p * 0.65, 0.6 + p * 0.65);
+      g.fillStyle = '#14532d';
+      g.beginPath();
+      g.moveTo(0, 12);
+      g.quadraticCurveTo(side * 42, -4, side * 56, -34);
+      g.quadraticCurveTo(side * 16, -26, 0, 12);
+      g.fill();
+      g.restore();
+    }
+    const rScale = 0.25 + p * 2.15;
+    g.scale(rScale, rScale);
+    const layers = [
+      { r: 18, n: 6, col: '#881337' },
+      { r: 13, n: 5, col: '#be123c' },
+      { r: 9, n: 5, col: '#e11d48' },
+      { r: 5, n: 4, col: '#fb7185' }
+    ];
+    for (let li = 0; li < layers.length; li++) {
+      const L = layers[li];
+      g.fillStyle = L.col;
+      for (let i = 0; i < L.n; i++) {
+        const a = (i / L.n) * Math.PI * 2 + li * 0.5 + p * 0.35;
+        g.beginPath();
+        g.arc(Math.cos(a) * L.r * 0.42, Math.sin(a) * L.r * 0.42, L.r * 0.64, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.fillStyle = '#4c0519';
+    g.beginPath();
+    g.arc(0, 0, 3.0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  function showRoseIntroThen(onDone) {
+    const el = document.getElementById('rose-intro');
+    if (!el) { onDone(); return; }
+    el.classList.remove('hidden');
+    playRoseChime();
+    let finished = false;
+    const t0 = performance.now();
+    const anim = (now) => {
+      if (finished) return;
+      const p = Math.min(1, (now - t0) / 1400);
+      drawRoseIntroFrame(p);
+      if (p < 1) requestAnimationFrame(anim);
+    };
+    requestAnimationFrame(anim);
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      el.classList.add('hidden');
+      roseIntroSkipFn = null;
+      onDone();
+    };
+    roseIntroSkipFn = finish;
+    scheduleSceneTimer(finish, 1800);
+  }
+
+  const roseIntroEl = document.getElementById('rose-intro');
+  if (roseIntroEl) {
+    roseIntroEl.addEventListener('pointerdown', (e) => {
+      if (roseIntroSkipFn) { e.preventDefault(); roseIntroSkipFn(); }
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (roseIntroSkipFn && (e.code === 'Space' || e.code === 'Enter')) {
+      e.preventDefault();
+      roseIntroSkipFn();
+    }
+  });
+
+  function drawRoseFlower(cx, cy, scale, rot = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.rotate(side * 0.65);
+      ctx.fillStyle = '#14532d';
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.quadraticCurveTo(side * 14, -2, side * 20, -14);
+      ctx.quadraticCurveTo(side * 6, -12, 0, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.lineTo(side * 15, -10);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const layers = [
+      { r: 13, n: 6, col: '#881337' },
+      { r: 10, n: 5, col: '#be123c' },
+      { r: 7, n: 5, col: '#e11d48' },
+      { r: 4, n: 4, col: '#fb7185' }
+    ];
+    for (let li = 0; li < layers.length; li++) {
+      const L = layers[li];
+      ctx.fillStyle = L.col;
+      for (let i = 0; i < L.n; i++) {
+        const a = (i / L.n) * Math.PI * 2 + li * 0.45;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * L.r * 0.42, Math.sin(a) * L.r * 0.42, L.r * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#4c0519';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRoseVines() {
+    if (!roseFxActive) return;
+    ctx.save();
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(side < 0 ? 0 : logicalW, 0);
+      ctx.scale(side < 0 ? 1 : -1, 1);
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10, logicalH + 10);
+      ctx.bezierCurveTo(60, logicalH * 0.68, 18, logicalH * 0.34, 88, -10);
+      ctx.stroke();
+      ctx.fillStyle = '#3f0e1c';
+      for (const [tx, ty] of [[28, logicalH * 0.72], [32, logicalH * 0.46], [56, logicalH * 0.22]]) {
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + 9, ty - 3);
+        ctx.lineTo(tx + 2, ty + 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+      drawRoseFlower(36, logicalH * 0.76, 1.35, -0.3);
+      drawRoseFlower(24, logicalH * 0.50, 1.15, 0.2);
+      drawRoseFlower(52, logicalH * 0.22, 1.4, -0.15);
+      drawRoseFlower(18, logicalH * 0.10, 0.95, 0.4);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawThroneBehindIdol() {
+    if (!throneFxActive) return;
+    const riseOffset = (1 - throneRise) * 140;
+    const cx = idol.x;
+    const ty = idol.y + riseOffset;
+    ctx.save();
+    ctx.translate(cx, ty);
+    const backGrad = ctx.createLinearGradient(0, -148, 0, -24);
+    backGrad.addColorStop(0, '#9f1239');
+    backGrad.addColorStop(1, '#4c0519');
+    ctx.fillStyle = backGrad;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-48, -28);
+    ctx.lineTo(-54, -124);
+    ctx.quadraticCurveTo(0, -162, 54, -124);
+    ctx.lineTo(48, -28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#881337';
+    ctx.fillRect(-56, -34, 112, 26);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-56, -34, 112, 26);
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(-62, -62, 14, 54);
+    ctx.strokeRect(-62, -62, 14, 54);
+    ctx.fillRect(48, -62, 14, 54);
+    ctx.strokeRect(48, -62, 14, 54);
+
+    ctx.fillStyle = '#ca8a04';
+    ctx.fillRect(-64, -8, 128, 10);
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, throneRise * 1.15);
+    ctx.font = '900 28px Georgia, "Hiragino Kaku Gothic ProN", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#450a0a';
+    ctx.strokeText('帝王 降臨', 0, -166 + Math.sin(globalTime * 2.6) * 2.5);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText('帝王 降臨', 0, -166 + Math.sin(globalTime * 2.6) * 2.5);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  let activeHintKey = null;
+
+  function renderDex() {
+    const awOpen = hasAwDiscovered();
+    const foundTotal = DEX_LIST.filter(d => saveData.discovered[d.key]).length;
+    const titleEl = document.getElementById('dex-title');
+    if (titleEl) {
+      titleEl.textContent = `エンディング図鑑（発見 ${foundTotal}/25・赤17＋黄緑8）`;
+    }
+
+    const grid = document.getElementById('dex-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      for (const item of DEX_LIST) {
+        const unlocked = !!saveData.discovered[item.key];
+        const card = document.createElement('div');
+        card.className = 'dex-item' + (unlocked ? '' : ' locked');
+        if (unlocked) {
+          card.innerHTML = `<div class="dk"><span>${item.rank}</span><span>発見済み</span></div>
+            <div class="dt">${item.title.replace(/・/g, '・<wbr>')}</div>`;
+        } else {
+          const hintText = (item.mode === 'aw' && !awOpen) ? 'タイトルを…？' : item.hint;
+          const isOpen = (activeHintKey === item.key);
+          card.innerHTML = `<div class="dk"><span>${item.rank}</span><span>未発見</span></div>
+            <div class="dt">？？？</div>` + (isOpen ? `<div class="dh">${hintText}</div>` : '');
+          card.addEventListener('click', () => {
+            activeHintKey = (activeHintKey === item.key) ? null : item.key;
+            renderDex();
+          });
+        }
+        grid.appendChild(card);
+      }
+    }
+
+    const sp = document.getElementById('dex-special-btns');
+    if (sp) {
+      const kC = Math.min(3, saveData.kingCount || 0);
+      const aT = Math.min(3, saveData.awCount || 0);
+      const aR = Math.min(5, saveData.awCount || 0);
+      const redStatus = saveData.roseUnlockedRed ? '🌹赤薔薇: 解放済' : `🌹赤薔薇: 建国${kC}/3`;
+      const awTStatus = saveData.awCount >= 3 ? '👑玉座: 解放済' : `👑玉座: 覚醒${aT}/3`;
+      const awRStatus = saveData.roseUnlockedAw ? '🌹黄緑薔薇: 解放済' : `🌹黄緑薔薇: 覚醒${aR}/5`;
+      sp.innerHTML = `<span style="font-size:10.5px;color:#cbd5e1;white-space:nowrap;">${redStatus} ／ ${awTStatus} ／ ${awRStatus}</span>`;
+    }
+  }
+
+  function openDex() {
+    resetConfirmArm = false;
+    activeHintKey = null;
+    const rb = document.getElementById('dex-reset-btn');
+    if (rb) { rb.textContent = '記録リセット'; rb.classList.remove('confirm'); }
+    renderDex();
+    document.getElementById('dex-overlay').classList.remove('hidden');
+  }
+  function closeDex() {
+    document.getElementById('dex-overlay').classList.add('hidden');
+  }
+  function returnToTitle() {
+    clearSceneTimers();
+    stopHum();
+    state = 'title';
+    roseFxActive = false;
+    throneFxActive = false;
+    throneRise = 0;
+    resultOverlay.classList.add('hidden');
+    resultOverlay.classList.remove('throne-layout');
+    controlsEl.classList.add('hidden');
+    hudEl.classList.remove('hidden');
+    titleOverlay.classList.remove('hidden');
+  }
+  document.getElementById('title-dex-btn').addEventListener('click', openDex);
+  document.getElementById('res-dex-btn').addEventListener('click', openDex);
+  document.getElementById('res-title-btn').addEventListener('click', returnToTitle);
+  document.getElementById('dex-close-btn').addEventListener('click', closeDex);
+  document.getElementById('dex-reset-btn').addEventListener('click', () => {
+    const rb = document.getElementById('dex-reset-btn');
+    if (!resetConfirmArm) {
+      resetConfirmArm = true;
+      rb.textContent = '本当にリセット？';
+      rb.classList.add('confirm');
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = setTimeout(() => {
+        resetConfirmArm = false;
+        rb.textContent = '記録リセット';
+        rb.classList.remove('confirm');
+      }, 4000);
+      return;
+    }
+    resetConfirmArm = false;
+    clearTimeout(resetConfirmTimer);
+    saveData = defaultSave();
+    persistSave();
+    dexTabMode = 'red';
+    rb.textContent = '記録リセット';
+    rb.classList.remove('confirm');
+    renderDex();
+  });
+
   function startGame() {
+    clearSceneTimers();
+    roseFxActive = false;
+    throneFxActive = false;
+    throneRise = 0;
     ensureAudio();
     buildTrack();
     state = 'running';
@@ -1706,6 +2515,7 @@
 
     titleOverlay.classList.add('hidden');
     resultOverlay.classList.add('hidden');
+    resultOverlay.classList.remove('throne-layout');
     const cardReset = document.querySelector('.result-card');
     cardReset.className = 'result-card';
     document.getElementById('res-rank').className = 'rank-badge';
@@ -1819,7 +2629,7 @@
       let awPose = null;
       let awSuper = true;
 
-      if (!idol.forgotJump && !wasLate && fullFlips >= 2) {
+      if (!idol.forgotJump && !wasLate && fullFlips >= 1 && (idol.fansaCount + idol.airFansaCount) >= 2) {
         awKey = 'aw_double';
         awTitle = '伝説のその先へ';
         awComment = 'ファンサ、パフォーマンス全てが圧巻。神の域。';
@@ -1853,10 +2663,10 @@
       } else if (idol.roadFansaPresses >= 10) {
         awKey = 'aw_machine';
         awTitle = 'ファンサ供給過多・最強のファンサマシーン';
-        awComment = 'ファンサが渋滞しています。ドームの許容量を完全に突破しました。';
+        awComment = 'ファンサ渋滞。ドームの許容量を突破。';
         awPopup = '供給過多!!';
         awPopupColor = '#f472b6';
-      } else if (idol.fansaCount === 0 && !idol.leftGreenZone) {
+      } else if (idol.fansaCount === 0 && idol.airFansaCount === 0) {
         awKey = 'aw_silent';
         awTitle = '静寂の覇者・圧巻のオーラ';
         awComment = 'ドーム全員が息をのんだ。静けさだけで支配する絶対王者。';
@@ -1954,30 +2764,18 @@
     let comment = '';
     let outcomeKey = 'cool';
 
-    if (isLate && isLandingMiss) {
+    if (isLate) {
       rank = 'E';
       outcomeKey = 'late_fail';
       score = Math.min(18, Math.max(3, Math.round(6 + fansaBonus * 0.4 + idol.aura / 40)));
       title = 'ジュニアからやり直し！';
       comment = '出番に遅れて立ち位置もハズした。明日から基礎レッスン！';
-    } else if (isLate && !isLandingMiss) {
-      rank = 'D';
-      outcomeKey = 'late_safe';
-      score = Math.min(48, Math.max(24, Math.round((distScore + angScore + auraScore + fansaBonus) * 0.55)));
-      title = '遅刻・もう次の曲';
-      comment = '着地は決まったが、出番に間に合わなかった。モニターに映ったのは空っぽの立ち位置だった。';
-    } else if (idol.forgotJump && (isOffStage || isWipeoutOnStage)) {
+    } else if (idol.forgotJump) {
       rank = 'E';
       outcomeKey = 'trolley_buddy';
       score = Math.min(24, Math.max(5, Math.round(8 + fansaBonus * 0.5 + idol.aura / 45)));
       title = 'トロッコと運命共同体';
       comment = 'トロッコから降りる気ゼロ！終点まで一緒に走り抜けて強制射出された。';
-    } else if (idol.forgotJump && !isOffStage && !isWipeoutOnStage) {
-      rank = 'B';
-      outcomeKey = 'forced_save';
-      score = Math.max(58, Math.min(67, Math.round(distScore + angScore + fansaBonus + auraScore - 8)));
-      title = 'うっかり飛び忘れセーフ';
-      comment = '危なかったけどちゃんとステージに着いた。ジャンプはちゃんとやろうね！';
     } else if (hasAllFansa && isLandingMiss) {
       rank = 'C';
       outcomeKey = isOffStage ? 'fansa_miss_off' : 'fansa_miss_stage';
@@ -1998,13 +2796,7 @@
     } else {
       score = Math.max(5, Math.min(100, Math.round(distScore + angScore + fansaBonus + auraScore - forgotPen)));
 
-      if (isDoubleFlipSuccess && idol.fansaCount >= 1) {
-        score = 100;
-        rank = 'SSS';
-        outcomeKey = 'double_spin';
-        title = '重力卒業・ダブルスピン';
-        comment = 'まさかの空中2回転フィニッシュ！重力を置き去りにした伝説の瞬間。';
-      } else if (isFlipSuccess && idol.airFansaCount >= 1) {
+      if (isFlipSuccess && idol.airFansaCount >= 1) {
         score = 100;
         rank = 'SSS';
         outcomeKey = 'fly_fansa';
@@ -2046,34 +2838,28 @@
         outcomeKey = 'shuffle';
         title = 'ドヤ顔ごまかしステップ';
         comment = '少しよろけたものの、ステップで踏みとどまってドヤ顔でキメた。MCでいじられるのは覚悟して！';
+      } else if (!idol.forgotJump && idol.airFansaCount >= 2) {
+        score = Math.max(92, Math.min(99, score));
+        rank = 'SSS';
+        outcomeKey = 'air_master';
+        title = '重力を忘れたファンサ職人';
+        comment = '着地するその一瞬まで、目線はしっかり客席へ。';
       } else if (idol.fansaCount >= 1 && !idol.forgotJump && onMarkForSSS && score >= 92) {
         rank = 'SSS';
         outcomeKey = 'king';
         title = '爆速王降臨・帝国建国';
         comment = '無重力着地。客席が息をのんだ。ここに建国。';
-      } else if (!idol.forgotJump && idol.airFansaCount >= 2) {
-        score = Math.max(82, Math.min(91, score));
-        rank = 'S';
-        outcomeKey = 'air_master';
-        title = '重力を忘れたファンサ職人';
-        comment = '着地するその一瞬まで、目線はしっかり客席へ。';
       } else if (idol.fansaCount === 0 && onMarkForSSS && score >= 80) {
         rank = 'S';
         outcomeKey = 'craftsman';
         title = '職人肌・真顔の完璧着地';
-        comment = 'ブレない姿勢と完璧な着地。ただしファンサは置いてきた。';
+        comment = 'ブレない姿勢と完璧な着地。';
       } else if (score >= 80) {
         if (!onMarkForSSS && score >= 90) score = 89;
         rank = 'S';
         outcomeKey = 'hero';
         title = '伝説の幕開け・風を操る者';
         comment = '圧巻。会場はみんなあなたの虜。';
-      } else if (hasAllFansa) {
-        score = Math.max(68, Math.min(79, score));
-        rank = 'A';
-        outcomeKey = 'fansa_king';
-        title = 'ファンサ王・全員ロックオン';
-        comment = '完璧なファンサで客席を撃ち抜き、華麗に着地。';
       } else if (score >= 68) {
         rank = 'A';
         outcomeKey = 'cool';
@@ -2419,11 +3205,37 @@
     };
   }
 
-  function showResult() {
+  function showResult(isReplay = false) {
     state = 'finished';
     controlsEl.classList.add('hidden');
     hudEl.classList.add('hidden');
     if (!resultCache) return;
+    if (!isReplay) recordOutcome(idol.outcomeKey);
+
+    const kCur = idol.outcomeKey;
+    const isAwCur = kCur && (kCur === 'awakened' || kCur.startsWith('aw_'));
+    const isSSSCur = resultCache.rank === 'SSS' || resultCache.rank === 'SSS+';
+
+    // Section 3: Simplified unlock conditions
+    // Red rose: 爆速王降臨・帝国建国 3+ times -> first time + subsequent SSS results
+    // Aw throne: 3+ awakened runs -> all subsequent awakened results
+    // Aw rose: 5+ awakened runs -> all subsequent awakened results (combines with throne)
+    const canRose = (!isAwCur && saveData.roseUnlockedRed && isSSSCur) || (isAwCur && saveData.roseUnlockedAw);
+    const useRose = canRose;
+    const useThrone = isAwCur && (saveData.awCount === 3 || (saveData.awCount > 3 && kCur === 'awakened'));
+
+    if (!isReplay && useRose && !saveData.roseSeen) {
+      saveData.roseSeen = true;
+      persistSave();
+      roseFxActive = true;
+      throneFxActive = useThrone;
+      showRoseIntroThen(() => { showResult(true); });
+      return;
+    }
+    roseFxActive = useRose;
+    throneFxActive = useThrone;
+    if (useRose && !isReplay) playRoseChime();
+    resultOverlay.classList.toggle('throne-layout', !!throneFxActive);
     const rankEl = document.getElementById('res-rank');
     const cardEl = document.querySelector('.result-card');
     const k = idol.outcomeKey;
@@ -2448,12 +3260,13 @@
     else if (k === 'trolley_buddy') { cardEl.classList.add('rank-danger'); }
     else if (k === 'cool' || k === 'bow' || k === 'forced_save') { cardEl.classList.add('rank-warm'); }
     else if (k === 'late_safe' || k === 'late_fail') { rankEl.classList.add('rank-late'); cardEl.classList.add('rank-late'); }
-    document.getElementById('res-title').textContent = resultCache.title;
+    document.getElementById('res-title').innerHTML = resultCache.title.replace(/・/g, '・<wbr>');
     document.getElementById('res-comment').textContent = resultCache.comment;
     document.getElementById('res-time').textContent = resultCache.time + 's';
     document.getElementById('res-score').textContent = resultCache.scoreText || (resultCache.score + '点');
     document.getElementById('res-dist').textContent = resultCache.dist;
     document.getElementById('res-angle').textContent = `${resultCache.angle} / ${resultCache.fansa}回`;
+    if (roseFxActive) cardEl.classList.add('rose-theme');
     resultOverlay.classList.remove('hidden');
   }
 
@@ -2475,6 +3288,10 @@
     const dt = dtClamped * slowMo;
     shake = Math.max(0, shake - dtClamped * 32);
     flashAlpha = Math.max(0, flashAlpha - dtClamped * 1.6);
+    if (throneFxActive) throneRise = Math.min(1, throneRise + dtClamped * 1.35);
+    if (roseFxActive && (state === 'landed' || state === 'finished') && Math.random() < 0.35) {
+      spawnParticles(CENTER_X + (Math.random() - 0.5) * 520, STAGE_Y - 260, 1, { ang: Math.PI / 2, spread: 0.7, minSpd: 28, maxSpd: 68, life: 3.8, grav: 32, shape: 'confetti', size: 4.5, sizeVar: 2.5, colors: ['#e11d48', '#be123c', '#9f1239', '#fb7185'] });
+    }
     if (state === 'running' && fansaSteadyTimer > 0) {
       fansaSteadyTimer = Math.max(0, fansaSteadyTimer - dt);
     }
@@ -2514,7 +3331,7 @@
             if (Math.abs(idol.angle) <= GREEN_ANG) {
               idol.aura += 24;
               playTone(660, 880, 0.14, 'sine', 0.05);
-              addPopup(idol.x, idol.y - 160, '体幹◎ 風を切る！', '#7dd3fc', 21, { follow: true, life: 1.65 });
+              addPopup(idol.x, idol.y - 160, '体幹◎', '#7dd3fc', 21, { follow: true, life: 1.65 });
             } else {
               addPopup(idol.x, idol.y - 160, idol.angle > 0 ? '体勢を整えよう ←' : '体勢を整えよう →', '#fde047', 21, { follow: true, life: 1.65 });
             }
@@ -2564,7 +3381,7 @@
         idol.aura += 35;
         playTone(620, 920, 0.12, 'triangle', 0.06);
         spawnParticles(idol.x, DECK_Y - 56, 12, { colors: ['#fde047', '#34d399', '#ffffff'], maxSpd: 160, grav: 35 });
-        addPopup(idol.x, idol.y - 148, 'NICE! 復帰加速', '#34d399', 22, { follow: true, life: 1.75 });
+        addPopup(idol.x, idol.y - 148, 'NICE! 加速', '#34d399', 22, { follow: true, life: 1.75 });
       }
 
       if (absAng <= GREEN_ANG) {
@@ -2579,8 +3396,38 @@
           idol.aura += add;
           idol.auraAccum -= add;
         }
-        if (Math.random() < 0.22) {
-          spawnParticles(idol.x - 10, DECK_Y - 40, 1, { ang: Math.PI, spread: 0.7, minSpd: 35, maxSpd: 120, life: 0.26, grav: -20, colors: ['#fde047', '#ffffff'], size: 2.2 });
+        const aTier = getAuraTier();
+        const aPal = getAuraPalette();
+        const mobScale = isPortrait ? 0.72 : 1.0;
+        if (aTier === 0) {
+          if (Math.random() < 0.22 * mobScale) {
+            spawnParticles(idol.x - 10, DECK_Y - 40, 1, { ang: Math.PI, spread: 0.7, minSpd: 35, maxSpd: 110, life: 0.28, grav: -20, colors: aPal.stars, size: 2.2, auraTrail: true });
+          }
+        } else if (aTier === 1) {
+          if (Math.random() < 0.34 * mobScale) {
+            spawnParticles(idol.x + (Math.random() - 0.5) * 32, DECK_Y - 18 - Math.random() * 68, 1, { ang: -Math.PI / 2, spread: 1.6, minSpd: 25, maxSpd: 85, life: 0.45, grav: -28, shape: 'star', colors: aPal.stars, size: 2.8, sizeVar: 1.2, auraTrail: true });
+          }
+        } else if (aTier === 2) {
+          if (Math.random() < 0.52 * mobScale) {
+            spawnParticles(idol.x - 12, DECK_Y - 22 - Math.random() * 72, 1, { ang: Math.PI, spread: 0.85, minSpd: 45, maxSpd: 145, life: 0.48, grav: -18, shape: 'star', colors: aPal.stars, size: 3.4, sizeVar: 1.5, auraTrail: true });
+          }
+        } else {
+          if (Math.random() < 0.68 * mobScale) {
+            const isBig = Math.random() < 0.38;
+            spawnParticles(idol.x - 8 + (Math.random() - 0.5) * 30, DECK_Y - 18 - Math.random() * 88, 1, {
+              ang: isBig ? -Math.PI / 2 : Math.PI,
+              spread: isBig ? 1.8 : 0.9,
+              minSpd: isBig ? 22 : 55,
+              maxSpd: isBig ? 75 : 165,
+              life: isBig ? 0.58 : 0.52,
+              grav: -24,
+              shape: 'star',
+              colors: aPal.stars,
+              size: isBig ? 5.2 : 3.6,
+              sizeVar: isBig ? 1.8 : 1.4,
+              auraTrail: true
+            });
+          }
         }
       } else if (absAng <= OK_ANG) {
         targetV = SPEED_OK;
@@ -2662,7 +3509,6 @@
             idol.heartUnlocked = true;
             playTone(880, 1320, 0.18, 'sine', 0.09);
             spawnParticles(idol.x + 6, idol.y - 108, 14, { ang: -Math.PI / 2, spread: 1.8, colors: ['#f472b6', '#fbcfe8', '#fb7185'], maxSpd: 180, grav: 20, shape: 'heart', size: 4.5, sizeVar: 2 });
-            addPopup(idol.x, idol.y - 178, 'サービス精神 ◎', '#f472b6', 21, { follow: true, life: 1.85 });
           }
 
           spawnParticles(idol.x + 12, idol.y - 78, 10, { ang: -0.7, spread: 1.5, colors: ['#fde047', '#f472b6', '#ffffff'], maxSpd: 170, grav: 60 });
@@ -2672,11 +3518,11 @@
             fansaSteadyTimer = 0.85;
             playKira(idol.fansaCount);
             playCheer(false);
-            addPopup(idol.x, idol.y - 158, idol.fansaCount >= 3 ? 'ファンサ満点!!' : 'キラーン！ +5点', '#f472b6', 25, { follow: true, life: 1.8 });
+            addPopup(idol.x, idol.y - 158, 'キラーン！ +5点', '#f472b6', 25, { follow: true, life: 1.8 });
             spawnParticles(idol.x + 14, idol.y - 98, 22, { colors: ['#fef08a', '#f472b6', '#ffffff'], maxSpd: 250, grav: 20, shape: 'star', size: 4.5, sizeVar: 3 });
           } else {
             playTone(520, 680, 0.09, 'sine', 0.05);
-            addPopup(idol.x, idol.y - 134, 'キメッ！', '#fef08a', 18, { follow: true, life: 0.9, tag: 'kime' });
+            addPopup(idol.x, idol.y - 134, 'キラッ★', '#fef08a', 18, { follow: true, life: 0.9, tag: 'kime' });
           }
         }
       }
@@ -2742,12 +3588,7 @@
           else { idol.airSpinDir = 1; idol.airDirPresses = 1; }
         }
       }
-      if (!idol.doubleSpinTriggered && !idol.forgotJump && idol.airDirPresses >= 2 && (input.left || input.right)) {
-        idol.doubleSpinTriggered = true;
-        playTone(784, 1318.5, 0.16, 'sine', 0.08);
-        spawnParticles(idol.x, idol.y - 68, 12, { colors: ['#38bdf8', '#c084fc', '#fde047', '#ffffff'], maxSpd: 210, grav: 20, shape: 'star', size: 4.2 });
-        addPopup(idol.x, idol.y - 160, '2回転チャージ!!', '#c084fc', 21, { follow: true, life: 1.05 });
-      }
+      // 1-turn flip only (double-spin removed in v14)
 
       // Generous hidden flip physics (1-turn hold snap, 2-turn double-tap snap, and recoverable forgotJump!)
       if (idol.forgotJump) {
@@ -2763,23 +3604,9 @@
         }
       } else if (input.left || input.right) {
         const dir = input.right ? 1 : -1;
-        const targetTurns = idol.doubleSpinTriggered ? 2 : 1;
-        const targetAngle = dir * targetTurns * (Math.PI * 2);
+        const targetAngle = dir * (Math.PI * 2);
         const rem = (targetAngle - idol.angle) * dir;
-        if (idol.doubleSpinTriggered) {
-          if (rem <= 1.35 && Math.abs(idol.cumSpin) > 9.5) {
-            if (rem <= 0.01) {
-              idol.angVel = 0;
-              idol.angle = targetAngle;
-            } else {
-              const targetW = dir * Math.min(15.0, Math.max(0.0, rem * 11.5));
-              idol.angVel += (targetW - idol.angVel) * Math.min(1, dt * 20);
-            }
-          } else {
-            idol.angVel += dir * 132 * dt;
-            idol.angVel *= Math.exp(-2.1 * dt);
-          }
-        } else if (rem <= 1.25 && Math.abs(idol.cumSpin) > 3.5) {
+        if (rem <= 1.25 && Math.abs(idol.cumSpin) > 3.5) {
           if (rem <= 0.01) {
             idol.angVel = 0;
             idol.angle = targetAngle;
@@ -2803,8 +3630,22 @@
       idol.angle += idol.angVel * dt;
       idol.cumSpin += idol.angVel * dt;
 
-      if (Math.random() < 0.72) {
-        spawnParticles(idol.x - 8, idol.y - 60, 1, { minSpd: 10, maxSpd: 60, life: 0.35, grav: 15, colors: [THEME.trim, '#ffffff'] });
+      const airTier = getAuraTier();
+      const airPal = getAuraPalette();
+      const airMob = isPortrait ? 0.72 : 1.0;
+      if (Math.random() < (0.62 + airTier * 0.14) * airMob) {
+        const isBigAir = airTier >= 3 && Math.random() < 0.35;
+        spawnParticles(idol.x - 8 + (Math.random() - 0.5) * (airTier >= 2 ? 22 : 8), idol.y - 56 + (Math.random() - 0.5) * 28, 1, {
+          minSpd: 12,
+          maxSpd: 55 + airTier * 22,
+          life: 0.34 + airTier * 0.08,
+          grav: 10,
+          shape: airTier >= 1 ? 'star' : 'circle',
+          colors: airTier >= 1 ? airPal.stars : [THEME.trim, '#ffffff'],
+          size: isBigAir ? 5.4 : (2.4 + airTier * 0.65),
+          sizeVar: airTier >= 2 ? 1.5 : 0.8,
+          auraTrail: true
+        });
       }
 
       if (!awakenedMode && !idol.wallHit && prevX < STAGE_LEFT && idol.x >= STAGE_LEFT && idol.y > STAGE_Y + 26) {
@@ -2956,9 +3797,9 @@
                 spawnRing(CENTER_X, STAGE_Y, 224, '#bef264');
               }
             }, 190);
-            const mainLbl = ak === 'aw_double' ? '伝説のその先へ!!' : (ak === 'aw_angel' ? '大天使降臨!!' : (ak === 'aw_galaxy' ? '銀河一のアイドル!!' : (ak === 'aw_center' ? 'そこが世界の中心!!' : (ak === 'aw_super' ? 'スーパーアイドル!!' : (ak === 'aw_machine' ? 'ファンサ渋滞中!!' : (ak === 'aw_silent' ? '静寂の覇者!!' : '無敵モード!!'))))));
-            const subR = ak === 'aw_center' ? '世界が合わせた!' : (ak === 'aw_double' ? '神の域★' : (ak === 'aw_angel' ? '奇跡の翼!' : (ak === 'aw_silent' ? '圧巻のオーラ!' : 'ウインク★')));
-            const subL = ak === 'aw_machine' ? '供給過多!!' : (ak === 'aw_double' ? '2回転圧巻!' : (ak === 'aw_angel' ? '輝きMAX!' : (ak === 'aw_galaxy' ? '物理法則無視!' : (ak === 'aw_super' ? '全宇宙が虜♡' : (ak === 'aw_silent' ? '輝きMAX!' : '完全無欠!!')))));
+            const mainLbl = ak === 'aw_double' ? '伝説のその先へ!!' : (ak === 'aw_angel' ? '大天使降臨!!' : (ak === 'aw_galaxy' ? '銀河一のアイドル!!' : (ak === 'aw_center' ? '世界の中心！' : (ak === 'aw_super' ? 'スーパーアイドル!!' : (ak === 'aw_machine' ? 'ファンサ渋滞中!!' : (ak === 'aw_silent' ? '静寂の覇者!!' : '無敵モード!!'))))));
+            const subR = ak === 'aw_center' ? '0番はここ！' : (ak === 'aw_double' ? '神の域★' : (ak === 'aw_angel' ? '奇跡の翼!' : (ak === 'aw_silent' ? '圧巻のオーラ!' : 'ウインク★')));
+            const subL = ak === 'aw_center' ? '完全無欠★' : (ak === 'aw_machine' ? '供給過多!!' : (ak === 'aw_double' ? '2回転圧巻!' : (ak === 'aw_angel' ? '輝きMAX!' : (ak === 'aw_galaxy' ? '物理法則無視!' : (ak === 'aw_super' ? '全宇宙が虜♡' : (ak === 'aw_silent' ? '輝きMAX!' : '完全無欠!!'))))));
             addPopup(CENTER_X, STAGE_Y - 150, mainLbl, ak === 'aw_double' ? '#fef08a' : (ak === 'aw_angel' ? '#fef9c3' : (ak === 'aw_super' || ak === 'aw_machine' ? '#f472b6' : (ak === 'aw_galaxy' ? '#7dd3fc' : (ak === 'aw_silent' ? '#d9f99d' : '#bef264')))), 29);
             addPopup(CENTER_X + 94, STAGE_Y - 180, subR, '#fef08a', 19);
             addPopup(CENTER_X - 94, STAGE_Y - 178, subL, ak === 'aw_double' ? '#7dd3fc' : '#a3e635', 19);
@@ -3020,13 +3861,16 @@
         }
 
         // Smooth camera follows cartwheel straight onto CENTER_X
-        const targetFocusX = state === 'finished' ? CENTER_X : (idol.x * 0.65 + CENTER_X * 0.35);
-        const targetFocusY = state === 'finished'
-          ? (isPortrait ? -215 : -228)
-          : (isPortrait ? -160 : -174);
-        const targetZoom = state === 'finished'
-          ? (isPortrait ? 1.18 : 1.24)
-          : (isPortrait ? 0.98 : 1.08);
+        const isThroneFin = (state === 'finished' && throneFxActive);
+        const targetFocusX = isThroneFin
+          ? (isPortrait ? CENTER_X : CENTER_X - 155)
+          : (state === 'finished' ? CENTER_X : (idol.x * 0.65 + CENTER_X * 0.35));
+        const targetFocusY = isThroneFin
+          ? (isPortrait ? -235 : -118)
+          : (state === 'finished' ? (isPortrait ? -215 : -228) : (isPortrait ? -160 : -174));
+        const targetZoom = isThroneFin
+          ? (isPortrait ? 1.05 : 1.12)
+          : (state === 'finished' ? (isPortrait ? 1.18 : 1.24) : (isPortrait ? 0.98 : 1.08));
         camFocusX += (targetFocusX - camFocusX) * Math.min(1, dtClamped * 5.2);
         camFocusY += (targetFocusY - camFocusY) * Math.min(1, dtClamped * 5.0);
         camZoom += (targetZoom - camZoom) * Math.min(1, dtClamped * 3.4);
@@ -3109,9 +3953,9 @@
         }
       } else if (idol.outcomeKey === 'hero' || idol.outcomeKey === 'solo_acro') {
         if (Math.random() < 0.22) {
-          spawnParticles(idol.x - 150, STAGE_Y - 25 - Math.random() * 110, 1, {
-            ang: -0.15, spread: 0.25, minSpd: 140, maxSpd: 240, life: 1.5, grav: -8,
-            shape: 'star', size: 3.6, sizeVar: 1.8, colors: ['#7dd3fc', '#fde047', '#e0f2fe']
+          spawnParticles(idol.x + (Math.random() - 0.5) * 140, STAGE_Y - 18 - Math.random() * 90, 1, {
+            ang: -Math.PI / 2, spread: 0.75, minSpd: 16, maxSpd: 44, life: 1.35, grav: -10,
+            shape: 'star', size: 3.6, sizeVar: 1.6, colors: ['#7dd3fc', '#fde047', '#e0f2fe']
           });
         }
       } else if (idol.outcomeKey === 'fansa_king') {
@@ -3340,7 +4184,13 @@
         }
         continue;
       }
-      p.life -= dtClamped;
+      if ((state === 'landed' || state === 'finished') && p.auraTrail) {
+        p.vx *= Math.exp(-9.0 * dtClamped);
+        p.vy *= Math.exp(-5.0 * dtClamped);
+        p.life -= dtClamped * 3.2;
+      } else {
+        p.life -= dtClamped;
+      }
       if (p.life <= 0) { particles.splice(i, 1); continue; }
       p.vy += p.grav * dtClamped;
       p.x += p.vx * dtClamped;
@@ -3381,6 +4231,9 @@
     trackFill.style.width = (prog * 100).toFixed(1) + '%';
     fansaLabel.textContent = `★${idol.fansaCount}/3`;
     auraLabel.textContent = `AURA ${idol.aura}`;
+    const isAuraActive = (state === 'running' || state === 'airborne') && idol.aura >= 280;
+    auraLabel.classList.toggle('aura-max', isAuraActive);
+    auraLabel.classList.toggle('awakened', isAuraActive && awakenedMode);
 
     if (idol.x < 1640) zoneLabel.textContent = 'ARENA E BLOCK';
     else if (idol.x < 3280) zoneLabel.textContent = 'ARENA D BLOCK';
@@ -3391,6 +4244,30 @@
   }
 
   // Drawing helpers
+  function getAuraTier() {
+    if (idol.aura >= 280) return 3;
+    if (idol.aura >= 200) return 2;
+    if (idol.aura >= 100) return 1;
+    return 0;
+  }
+
+  function getAuraPalette() {
+    if (awakenedMode) {
+      return {
+        glow: 'rgba(163, 230, 53, ',
+        glow2: 'rgba(253, 224, 71, ',
+        ring: '#bef264',
+        stars: ['#fef08a', '#bef264', '#a3e635', '#ffffff']
+      };
+    }
+    return {
+      glow: 'rgba(253, 224, 71, ',
+      glow2: 'rgba(251, 191, 36, ',
+      ring: '#fde047',
+      stars: ['#fde047', '#fef9c3', '#ffffff', '#fbbf24']
+    };
+  }
+
   function drawStar(cx, cy, r) {
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
@@ -4008,7 +4885,7 @@
     }
 
     const jumpHintStart = STAGE_LEFT - 440;
-    if (jumpHintStart < viewRight && STAGE_LEFT > viewLeft) {
+    if ((state === 'running' || state === 'airborne') && jumpHintStart < viewRight && STAGE_LEFT > viewLeft) {
       ctx.save();
       const pulse = 0.55 + 0.45 * Math.sin(globalTime * 11);
       ctx.fillStyle = `rgba(253, 224, 71, ${pulse * 0.24})`;
@@ -4138,7 +5015,7 @@
       ctx.fillRect(CENTER_X - 48, STAGE_Y - 5, 96, 7);
       ctx.font = '900 16px sans-serif';
       ctx.fillStyle = idol.outcomeKey === 'late_safe' ? '#93c5fd' : '#fef08a';
-      ctx.fillText('▲ 立ち位置 ▲', CENTER_X, STAGE_Y + 34);
+      if (!throneFxActive) ctx.fillText('▲ 立ち位置 ▲', CENTER_X, STAGE_Y + 34);
       ctx.restore();
     }
 
@@ -4160,7 +5037,8 @@
     }
 
     drawTrolley();
-    drawIdol();
+    drawThroneBehindIdol();
+    if (throneFxActive && (state === 'landed' || state === 'finished')) drawFrontSeatedIdol(); else drawIdol();
 
     // Result-tailored foreground accents (wind arcs, camera flashes, ? sign!)
     if ((state === 'landed' || state === 'finished') && idol.outcomeKey) {
@@ -4636,6 +5514,119 @@
     ctx.restore();
   }
 
+
+  function drawFrontSeatedIdol() {
+    const riseOffset = (1 - throneRise) * 140;
+    const cx = idol.x;
+    const by = idol.y + riseOffset;
+    const hairCol = awakenedMode ? '#facc15' : '#1e1b2e';
+    ctx.save();
+    ctx.translate(cx, by);
+
+    ctx.fillStyle = THEME.coatDark;
+    ctx.strokeStyle = THEME.trim;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-26, -54); ctx.lineTo(-34, -18); ctx.lineTo(-14, -22); ctx.lineTo(-12, -54); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(26, -54); ctx.lineTo(34, -18); ctx.lineTo(14, -22); ctx.lineTo(12, -54); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 11;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(-13, -10); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(-19, -12, 14, 10);
+    ctx.fillStyle = THEME.trim; ctx.fillRect(-19, -12, 14, 3);
+
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(10, -42); ctx.lineTo(-2, -34); ctx.lineTo(16, -16); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(10, -18, 16, 9);
+    ctx.fillStyle = THEME.trim; ctx.fillRect(10, -18, 16, 2.8);
+
+    ctx.fillStyle = THEME.coat;
+    ctx.beginPath();
+    ctx.moveTo(-24, -92); ctx.lineTo(24, -92); ctx.lineTo(18, -46); ctx.lineTo(-18, -46); ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(-7, -92); ctx.lineTo(7, -92); ctx.lineTo(4, -52); ctx.lineTo(-4, -52); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = THEME.trim;
+    ctx.beginPath();
+    ctx.moveTo(-3, -90); ctx.lineTo(3, -90); ctx.lineTo(4, -62); ctx.lineTo(0, -56); ctx.lineTo(-4, -62); ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = THEME.trim;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-7, -92); ctx.lineTo(-13, -76); ctx.lineTo(-4, -68);
+    ctx.moveTo(7, -92); ctx.lineTo(13, -76); ctx.lineTo(4, -68);
+    ctx.stroke();
+
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = THEME.trim;
+      ctx.fillRect(side < 0 ? -28 : 13, -95, 15, 4.5);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect((side < 0 ? -27 : 14) + i * 3.5, -90.5, 1.5, 5);
+      }
+    }
+
+    if (roseFxActive) {
+      drawRoseFlower(-12, -80, 0.36, -0.2);
+    }
+
+    ctx.strokeStyle = THEME.coatBright;
+    ctx.lineWidth = 9.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-21, -86); ctx.lineTo(-14, -68); ctx.lineTo(14, -68);
+    ctx.stroke();
+    ctx.strokeStyle = THEME.coat;
+    ctx.beginPath();
+    ctx.moveTo(21, -86); ctx.lineTo(14, -64); ctx.lineTo(-14, -64);
+    ctx.stroke();
+    ctx.strokeStyle = THEME.trim;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-14, -64); ctx.lineTo(-10, -64);
+    ctx.moveTo(14, -68); ctx.lineTo(10, -68);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-18, -50, 36, 5);
+    ctx.fillStyle = THEME.trim;
+    ctx.fillRect(-4.5, -51, 9, 7);
+
+    ctx.fillStyle = '#fde2d2';
+    ctx.beginPath();
+    ctx.arc(0, -109, 13.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = hairCol;
+    ctx.beginPath();
+    ctx.arc(0, -112, 14.2, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.lineTo(12, -108); ctx.lineTo(6, -112); ctx.lineTo(1, -106);
+    ctx.lineTo(-5, -111); ctx.lineTo(-11, -107);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#1e1b2e';
+    ctx.fillRect(-6.5, -109, 3.2, 3.2);
+    ctx.fillRect(3.3, -109, 3.2, 3.2);
+    ctx.strokeStyle = '#1e1b2e';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(-4.5, -101.5);
+    ctx.quadraticCurveTo(0, -98.5, 5, -102);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function drawIdol() {
     const isEnded = (state === 'landed' || state === 'finished');
     const isDoublePeace = isEnded && idol.landedType === 'double_peace';
@@ -4677,11 +5668,42 @@
       ctx.scale(sqX, sqY);
     }
 
-    if (state === 'running' && Math.abs(idol.angle) <= GREEN_ANG) {
-      ctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 28, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
+    if (state === 'running' || state === 'airborne') {
+      const dTier = getAuraTier();
+      const dPal = getAuraPalette();
+      const inGreen = (state === 'running' && Math.abs(idol.angle) <= GREEN_ANG);
+      if (inGreen || dTier >= 1) {
+        const pulse = 1 + Math.sin(globalTime * (dTier >= 3 ? 8.5 : 5.2)) * (dTier >= 3 ? 0.14 : 0.07);
+        const footAlpha = dTier === 0 ? 0.22 : (dTier === 1 ? 0.30 : (dTier === 2 ? 0.38 : 0.48));
+        const footRx = (28 + dTier * 7) * pulse;
+        ctx.fillStyle = dPal.glow + footAlpha.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, footRx, 5 + dTier * 1.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (dTier >= 1) {
+        const bodyPulse = 1 + Math.sin(globalTime * (dTier >= 3 ? 7.2 : 4.2)) * (dTier >= 3 ? 0.10 : 0.05);
+        const auraR = (dTier === 1 ? 46 : (dTier === 2 ? 58 : 74)) * bodyPulse;
+        const auraA = dTier === 1 ? 0.16 : (dTier === 2 ? 0.24 : 0.34);
+        const ag = ctx.createRadialGradient(0, -56, 8, 0, -56, auraR);
+        ag.addColorStop(0, dPal.glow + auraA.toFixed(2) + ')');
+        ag.addColorStop(0.55, dPal.glow2 + (auraA * 0.42).toFixed(2) + ')');
+        ag.addColorStop(1, dPal.glow + '0)');
+        ctx.fillStyle = ag;
+        ctx.beginPath();
+        ctx.arc(0, -56, auraR, 0, Math.PI * 2);
+        ctx.fill();
+        if (dTier >= 3) {
+          ctx.save();
+          ctx.strokeStyle = dPal.ring;
+          ctx.lineWidth = 2.0;
+          ctx.globalAlpha = 0.48 + Math.sin(globalTime * 8.5) * 0.25;
+          ctx.beginPath();
+          ctx.ellipse(0, -54, 46 * bodyPulse, 62 * bodyPulse, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
     }
 
     if (isEnded && (idol.landedType === 'perfect' || idol.landedType === 'legend_flip' || idol.landedType === 'flip_no_fansa' || isAwakenedWink)) {
@@ -4901,6 +5923,7 @@
       ctx.fillRect(f, -84 + crouch, 1.5, 5);
     }
 
+    if (roseFxActive && isEnded) { drawRoseFlower(-4, -77 + crouch, 0.34, -0.2); }
     // Head
     ctx.fillStyle = '#fde2d2';
     ctx.beginPath();
@@ -5255,6 +6278,7 @@
     drawWorld();
     ctx.restore();
 
+    drawRoseVines();
     drawFansaCallOverlay();
     drawFollowPopups();
 
