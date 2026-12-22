@@ -788,6 +788,8 @@
   const HEART_PRESS_REQ = 6;  // Road fan-service taps to unlock heart landing pose
   const ON_MARK_M = 0.96;     // ±0.96m (±48px = exact yellow 立ち位置 mark width, required for SSS)
   const DEAD_CENTER_M = 0.35; // ±0.35m (±17.5px = fair ~3.4-frame bullseye for golden rings + endless confetti!)
+  const GREEN_ANG = 0.34;     // Exact edge of painted green arc (zero deceleration anywhere on green line!)
+  const OK_ANG = 0.42;        // Narrow gap before red arc inner edge
 
   // Themes: Normal Crimson Red & Secret Awakened Lime Green (with blonde hair!)
   const THEME_NORMAL = {
@@ -1231,6 +1233,9 @@
   let slowMo = 1;
   let flashAlpha = 0;
   let fansaSteadyTimer = 0; // Brief drift cushion right after hitting a fansa (keeps steady SPEED_GOOD without boosting)
+  let breezeFx = 0;         // Smooth 0..1 fade for breeze wind lines & coat flutter (prevents abrupt 1-frame cutoff)
+  let speedLinePhase = 0;   // Cumulative phase so speed lines never teleport when velocity shifts
+  let breezeLinePhase = 0;  // Cumulative phase for smooth wind-zone effect lines
 
   let trolley = { x: START_X, y: FLOOR_Y, v: 0, wheelAngle: 0 };
   let idol = {
@@ -1434,11 +1439,11 @@
     }
 
     let windPower = Math.max(0.26, airVx / 625);
-    if (state === 'running' && activeBreeze) {
-      windPower += 0.55;
+    if (state === 'running' && breezeFx > 0.005) {
+      windPower += 0.55 * breezeFx;
     }
 
-    const breezeBoostX = (state === 'running' && activeBreeze) ? -140 : 0;
+    const breezeBoostX = (state === 'running' && breezeFx > 0.005) ? -140 * breezeFx : 0;
     const windX = -(120 + airVx * 1.12) + breezeBoostX;
     const windY = -18 - Math.min(260, Math.max(-120, airVy * 0.55)) - windPower * 16;
     const grav = 420 - Math.min(280, windPower * 240);
@@ -1550,6 +1555,9 @@
     shake = 0;
     flashAlpha = 0;
     fansaSteadyTimer = 0;
+    breezeFx = 0;
+    speedLinePhase = 0;
+    breezeLinePhase = 0;
     resultCache = null;
 
     input.left = false;
@@ -2158,6 +2166,16 @@
     if (state === 'running' && fansaSteadyTimer > 0) {
       fansaSteadyTimer = Math.max(0, fansaSteadyTimer - dt);
     }
+    const breezeTarget = (state === 'running' && activeBreeze) ? 1 : 0;
+    const breezeLerpRate = breezeTarget > breezeFx ? 7.0 : 1.35;
+    breezeFx += (breezeTarget - breezeFx) * Math.min(1, dtClamped * breezeLerpRate);
+    if (breezeFx < 0.003 && breezeTarget === 0) breezeFx = 0;
+    if (state === 'running' || state === 'airborne') {
+      const curV = (state === 'running') ? trolley.v : idol.vx;
+      const lineNorm = Math.max(0.35, Math.min(1.0, (curV - 200) / (SPEED_GOOD - 200)));
+      speedLinePhase += dt * (1150 + lineNorm * 850);
+      if (breezeFx > 0.003) breezeLinePhase += dt * (900 + lineNorm * 280);
+    }
 
     if (state === 'title') {
       idol.x = 120;
@@ -2181,7 +2199,7 @@
           activeBreeze = bz;
           if (!bz.triggered) {
             bz.triggered = true;
-            if (Math.abs(idol.angle) <= 0.25) {
+            if (Math.abs(idol.angle) <= GREEN_ANG) {
               idol.aura += 24;
               playTone(660, 880, 0.14, 'sine', 0.05);
               addPopup(idol.x, idol.y - 160, '体幹◎ 風を切る！', '#7dd3fc', 21, { follow: true, life: 1.65 });
@@ -2202,7 +2220,7 @@
         torque += -idol.angle * 3.8;
       }
 
-      if (activeBreeze && fansaSteadyTimer <= 0 && Math.abs(idol.angle) > 0.25) {
+      if (activeBreeze && fansaSteadyTimer <= 0 && Math.abs(idol.angle) > GREEN_ANG) {
         torque += Math.sign(idol.angle) * 0.55;
       }
 
@@ -2221,7 +2239,7 @@
       const absAng = Math.abs(idol.angle);
       let targetV = SPEED_GOOD;
 
-      if (absAng > 0.30) {
+      if (absAng > GREEN_ANG) {
         idol.wasTilted = true;
         if (!idol.tiltHintShown) {
           idol.tiltHintShown = true;
@@ -2236,7 +2254,7 @@
         addPopup(idol.x, idol.y - 148, 'NICE! 復帰加速', '#34d399', 22, { follow: true, life: 1.75 });
       }
 
-      if (absAng <= 0.25) {
+      if (absAng <= GREEN_ANG) {
         targetV = SPEED_GOOD;
         postureLabel.textContent = '体幹 ◎';
         postureLabel.className = '';
@@ -2251,12 +2269,12 @@
         if (Math.random() < 0.22) {
           spawnParticles(idol.x - 10, DECK_Y - 40, 1, { ang: Math.PI, spread: 0.7, minSpd: 35, maxSpd: 120, life: 0.26, grav: -20, colors: ['#fde047', '#ffffff'], size: 2.2 });
         }
-      } else if (absAng <= 0.40) {
+      } else if (absAng <= OK_ANG) {
         targetV = SPEED_OK;
         postureLabel.textContent = '傾き ○ 減速';
         postureLabel.className = 'ok';
-        btnLeft.classList.toggle('nudge', idol.angle > 0.25);
-        btnRight.classList.toggle('nudge', idol.angle < -0.25);
+        btnLeft.classList.toggle('nudge', idol.angle > GREEN_ANG);
+        btnRight.classList.toggle('nudge', idol.angle < -GREEN_ANG);
       } else {
         targetV = SPEED_BAD;
         postureLabel.textContent = '減速中！戻して！';
@@ -2265,8 +2283,12 @@
         btnRight.classList.toggle('nudge', idol.angle < 0);
       }
 
-      if (trolley.v < targetV) trolley.v = Math.min(targetV, trolley.v + (trolley.v < 360 ? 1050 : 440) * dt);
-      else trolley.v = Math.max(targetV, trolley.v - 520 * dt);
+      if (trolley.v < targetV) {
+        const accel = trolley.v < 360 ? 1050 : (absAng <= GREEN_ANG ? 660 : 480);
+        trolley.v = Math.min(targetV, trolley.v + accel * dt);
+      } else {
+        trolley.v = Math.max(targetV, trolley.v - 520 * dt);
+      }
 
       trolley.x += trolley.v * dt;
       trolley.wheelAngle += (trolley.v * dt) / 14;
@@ -3220,15 +3242,15 @@
     }
     ctx.globalAlpha = 1;
 
-    if (state === 'running' && activeBreeze) {
+    if ((state === 'running' || state === 'airborne') && breezeFx > 0.01) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.36)';
+      ctx.strokeStyle = `rgba(186, 230, 253, ${(0.36 * breezeFx).toFixed(3)})`;
       ctx.lineWidth = 2.4;
       ctx.lineCap = 'round';
+      const wrapW = logicalW + 240;
       for (let i = 0; i < 14; i++) {
         const wy = ((i * 68 + 26) % (logicalH - 80)) + 40;
-        const speed = 880 + (i % 4) * 180;
-        const wx = (((i * 231 - globalTime * speed) % (logicalW + 240)) + (logicalW + 240)) % (logicalW + 240) - 120;
+        const wx = (((i * 231 - breezeLinePhase * (0.85 + (i % 4) * 0.16)) % wrapW) + wrapW) % wrapW - 120;
         const len = 70 + (i % 3) * 45;
         ctx.beginPath();
         ctx.moveTo(wx, wy);
@@ -3239,16 +3261,18 @@
     }
 
     const speedRatio = (state === 'running')
-      ? Math.max(0.24, Math.min(0.92, (trolley.v - 280) / 380))
-      : (state === 'airborne' ? Math.max(0.45, Math.min(0.88, (idol.vx - 260) / 415)) : 0);
+      ? Math.max(0.32, Math.min(1.0, (trolley.v - 250) / (SPEED_GOOD - 250)))
+      : (state === 'airborne' ? Math.max(0.45, Math.min(1.0, (idol.vx - 250) / (SPEED_GOOD - 250))) : 0);
     if (speedRatio > 0.1) {
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 255, 255, ${speedRatio * 0.18})`;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.07 + speedRatio * 0.15).toFixed(3)})`;
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = 'round';
+      const wrapS = logicalW + 240;
       for (let i = 0; i < 16; i++) {
         const sy = (i * 57 + 15) % logicalH;
-        const sx = ((i * 193 - globalTime * (1200 + speedRatio * 900)) % (logicalW + 200) + (logicalW + 200)) % (logicalW + 200) - 100;
-        const len = 55 + speedRatio * 110;
+        const sx = (((i * 193 - speedLinePhase * (0.88 + (i % 4) * 0.09)) % wrapS) + wrapS) % wrapS - 120;
+        const len = 62 + speedRatio * 112;
         ctx.beginPath();
         ctx.moveTo(sx, sy);
         ctx.lineTo(sx - len, sy);
@@ -3603,25 +3627,28 @@
     ctx.arc(0, 0, r, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
 
+    const capRad = (gm.fgLw * 0.5) / r;
+    const greenHalf = GREEN_ANG * 1.22 - capRad;
+    const redStart = OK_ANG * 1.22 + capRad;
     ctx.lineWidth = gm.fgLw;
     ctx.strokeStyle = 'rgba(244, 63, 94, 0.90)';
     ctx.beginPath();
-    ctx.arc(0, 0, r, Math.PI * 1.15, Math.PI * 1.32);
+    ctx.arc(0, 0, r, Math.PI * 1.15, Math.PI * 1.5 - redStart);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, r, Math.PI * 1.68, Math.PI * 1.85);
+    ctx.arc(0, 0, r, Math.PI * 1.5 + redStart, Math.PI * 1.85);
     ctx.stroke();
 
     ctx.strokeStyle = '#34d399';
     ctx.beginPath();
-    ctx.arc(0, 0, r, Math.PI * 1.39, Math.PI * 1.61);
+    ctx.arc(0, 0, r, Math.PI * 1.5 - greenHalf, Math.PI * 1.5 + greenHalf);
     ctx.stroke();
 
     const clamped = Math.max(-0.9, Math.min(0.9, idol.angle));
     const na = Math.PI * 1.5 + clamped * 1.22;
     const nx = Math.cos(na) * gm.dotOrbit;
     const ny = Math.sin(na) * gm.dotOrbit;
-    ctx.fillStyle = absAng <= 0.25 ? '#fde047' : absAng <= 0.40 ? '#38bdf8' : '#fb7185';
+    ctx.fillStyle = absAng <= GREEN_ANG ? '#fde047' : absAng <= OK_ANG ? '#38bdf8' : '#fb7185';
     ctx.beginPath();
     ctx.arc(nx, ny, gm.dotR, 0, Math.PI * 2);
     ctx.fill();
@@ -3955,7 +3982,7 @@
       ctx.scale(sqX, sqY);
     }
 
-    if (state === 'running' && Math.abs(idol.angle) <= 0.25) {
+    if (state === 'running' && Math.abs(idol.angle) <= GREEN_ANG) {
       ctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
       ctx.beginPath();
       ctx.ellipse(0, 0, 28, 5, 0, 0, Math.PI * 2);
